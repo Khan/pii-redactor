@@ -1,0 +1,153 @@
+Teacher Usability Session 07 - Assignments & Class Insights
+Recorded: Tue, Nov 18, 2025 3:42 PM
+Duration: 10:12
+Speakers: Priya (Researcher), Dana Whitfield (Participant)
+
+Priya  0:00
+Okay, I think we're recording now. Can you hear me alright?
+
+Dana Whitfield  0:04
+Yep, I can hear you fine. Sorry, I'm in my classroom, so if you hear the custodian vacuuming, that's Gus. He comes through around now.
+
+Priya  0:12
+No problem at all. Thanks so much for making time after school. So like I said in the email, this is about thirty minutes total, but the first part is just getting to know you a little. There are no right or wrong answers, and we're testing the product, not you. Can you start by telling me a bit about yourself and where you teach?
+
+Dana Whitfield  0:31
+Sure. So I'm Dana Whitfield, I teach seventh and eighth grade math at Lakeview Middle School. We're in the Cedar Falls Unified district, out in Cedar Falls, Iowa. This is my, um, eleventh year teaching, sixth year here. I have five sections, so it's about a hundred and forty kids total, and one of those is an accelerated eighth grade group doing Algebra 1.
+
+Priya  0:55
+Got it. And how long have you been using Khan Academy with your classes?
+
+Dana Whitfield  0:59
+Honestly on and off for years, but seriously since, uh, the district rolled out the Districts partnership two years ago. Our assistant superintendent, Dr. Raymond Okafor, kind of pushed it pretty hard. Which, you know, fine. My principal, Mrs. Theresa Lindqvist, she's really supportive, but she also wants usage numbers every month. So there's that pressure too.
+
+Priya  1:24
+Tell me more about that. What does she ask for?
+
+Dana Whitfield  1:27
+So she sends this email, like, the first Monday of every month, asking each department for skills mastered and minutes on platform. And I'll be honest, I end up screenshotting the activity page and pasting it into a Google Doc. It takes me maybe forty minutes. My department head, Marcus Bell, he built a spreadsheet for it, but it breaks every time someone adds a row. So, yeah.
+
+Priya  1:52
+That's really helpful. So walk me through a typical week. When do you open Khan Academy?
+
+Dana Whitfield  1:58
+Sunday night, usually. I plan the week, I assign stuff for Monday. Then during the week I'm mostly checking in on who's actually done it. Like, I've got a kid in third period, Jaylen Brooks, super bright, but he'll finish everything Monday in like ten minutes and then be bored all week. And then I have other kids who don't start until Thursday. So it's a lot of checking.
+
+Priya  2:22
+Okay. So today I'm going to have you look at a new version of the assignments page. I'll send you a link in the chat. Go ahead and share your screen when you're ready.
+
+Dana Whitfield  2:31
+Okay, sharing... can you see it?
+
+Priya  2:34
+Yep, I see it. So imagine it's Sunday night and you want to assign the unit on proportional relationships to your second period. Just think out loud as you go.
+
+Dana Whitfield  2:44
+Okay. So I'm in... this says "Class Insights" at the top, which is new. I'd click, um, second period here. Oh, it's showing me the kids. Okay, so Sofia Ramirez, Ethan Cho, Maddie Pruitt... yeah, this is the roster. Wait, why does it show Maddie as not active? She was on it today. Oh, maybe because she logs in through her mom's account sometimes. Her mom emailed me about it, actually, kpruitt.home@gmail.com, asking if they could merge them. I never figured that out.
+
+Priya  3:15
+That's interesting. We'll come back to that. What would you do next?
+
+Dana Whitfield  3:19
+I'd look for, like, an assign button. Here, "Assign content." Okay. And then I search "proportional"... there it is. Seventh grade, unit 2. Okay, so it lets me pick the whole unit or individual lessons. I like that. Usually I pick individual exercises because a whole unit is way too much.
+
+Priya  3:40
+What makes it too much?
+
+Dana Whitfield  3:42
+Well, like, I have a lot of IEP kids in second period. I co-teach that class with Ms. Angela Ferraro, she's our special ed teacher. And she'll tell me, like, "Dana, you cannot give Tyler twelve exercises on a Monday." Tyler Nguyen, he has accommodations for reduced workload. So I'd want to give him, like, a shorter version. Does this let me do that?
+
+Priya  4:05
+What do you think? Go ahead and look around.
+
+Dana Whitfield  4:09
+Hmm. I see "Assign to: whole class." Let me click that. Oh, okay, it lets me pick students. So I could do Tyler separately. But then I have to make two assignments, right? That's kind of annoying. I'd rather just, like, check a box that says modified for these three kids. Tyler, and then Aaliyah Washington, and Ben Kowalski. Those are my three with reduced work.
+
+Priya  4:34
+Got it. So you'd want a way to differentiate within one assignment.
+
+Dana Whitfield  4:38
+Yeah, exactly. Because when Theresa, sorry, Mrs. Lindqvist, pulls the report, it looks like Tyler only finished half the assignment, and that's not fair to him. Or to me, honestly.
+
+Priya  4:50
+That's a really good point. Okay, go ahead and set the due date and finish assigning it.
+
+Dana Whitfield  4:56
+Okay, due date... I'll do Friday. The 21st. And... "Assign." Okay, it says assigned to 28 students. Great. That was pretty easy actually. Easier than the old one.
+
+Priya  5:08
+What made it feel easier?
+
+Dana Whitfield  5:10
+The search was faster. And I didn't have to go back to the course page. In the old version I'd be clicking through, like, five screens. My colleague down the hall, Kevin Osei, he teaches sixth grade, he literally made a little cheat sheet for the old flow and taped it to his monitor. I don't think he'd need it for this.
+
+Priya  5:31
+Ha, okay. Now let's say it's Wednesday and you want to see how second period is doing on that assignment. Where would you go?
+
+Dana Whitfield  5:39
+I'd go back to Class Insights, I think. Yeah. Okay, so here it shows... percent complete. Oh, I like the colors. So red is, like, hasn't started? Sofia's red. That's weird, Sofia usually does her stuff right away. Oh, wait, she was out Monday and Tuesday. Her dad called the front office, he said she had the flu. So that makes sense.
+
+Priya  6:02
+If you wanted to follow up with Sofia, what would you do?
+
+Dana Whitfield  6:06
+Honestly? I'd just talk to her in class. But if it's a kid who's been out a long time, I'd email the parent. Does this have a way to message parents? I don't see one. We use ParentSquare for that. So I'd go there. Her dad's number is in there, I think it's 319-555-0148, I'd have to check.
+
+Priya  6:26
+Okay. And is there anything on this screen you'd want to see that's not here?
+
+Dana Whitfield  6:31
+Um... I'd want to know, like, are they stuck, or did they just not try. Like with Jaylen, if he got everything right in three minutes, that's different from a kid who's been on the same problem for twenty minutes. Oh, and I'd want to filter by my IEP kids. Angela and I meet every Thursday during fourth period planning, and we'd want to just look at those three or four kids together.
+
+Priya  6:55
+That's really helpful. Can you tell me about that Thursday meeting? What happens in it?
+
+Dana Whitfield  7:00
+So it's me, Angela, and sometimes our school counselor, Mr. Devon Pierce, if there's a kid with, like, more going on at home. And we pull up whatever data we have. Right now it's kind of a mess, we have Khan, we have the district benchmark from NWEA, and then Angela has her own tracking sheet for IEP goals. So we're flipping between three tabs. If this could just show me Tyler's progress on the stuff that matches his IEP goals, that would honestly save us so much time.
+
+Priya  7:31
+Do you share any of this with your principal or the district?
+
+Dana Whitfield  7:35
+The usage stuff, yes, every month like I said. The IEP stuff, no, that stays with us and the case manager. Although, actually, Dr. Okafor asked last month if teachers could send him a list of kids who are below grade level by student ID. And I was kind of uncomfortable with that, I sent it, but like, I don't love emailing a spreadsheet with kids' IDs in it. Like, Tyler's is 20418833, and it's just sitting in my sent folder now.
+
+Priya  8:04
+That's a really important point, thank you for sharing that. What would make that feel better?
+
+Dana Whitfield  8:10
+If he could just see it himself in the district dashboard, I guess? So I'm not the one emailing it around. I think he has a login. I don't know what he can see though. Nobody's ever told us that. Teachers don't really know what admins can see, which is kind of weird when you think about it.
+
+Priya  8:28
+Okay, let's try one more task. Say you want to share this assignment with Kevin so he can use it with his sixth graders.
+
+Dana Whitfield  8:36
+Oh. Hmm. Is there a share button? I'm looking... there's these three dots. "Duplicate," "Edit," "Delete." No share. I guess I'd duplicate it and... no, that just copies it into my own classes. I'd probably just send Kevin the link. His email's kosei@cedarfallsusd.org. Or honestly I'd just walk down the hall and tell him.
+
+Priya  8:58
+Totally fair. So overall, how did this version feel compared to what you use now?
+
+Dana Whitfield  9:04
+Better. Definitely better for assigning. The Class Insights page is nice, but I'd need the filters to actually use it in our Thursday meetings. And the reduced workload thing. If you fix that, I'd tell every teacher in my building. Seriously. Marcus would love it.
+
+Priya  9:21
+That's great to hear. Is there anything else you want to tell us before we wrap up?
+
+Dana Whitfield  9:26
+Um, just that, like, teachers are drowning. Anything that saves me from making another spreadsheet, I'm in. Oh, and if you want to talk to more teachers, Kevin said he'd be happy to do one of these. And Angela too. You can reach me at dwhitfield@cedarfallsusd.org if you want me to connect you.
+
+Priya  9:46
+That's so kind, thank you. I'll follow up by email with the gift card and a quick survey. Thanks again, Dana, this was incredibly helpful.
+
+Dana Whitfield  9:55
+Of course. Thanks for listening. Okay, I'm gonna go find Gus and ask him to skip my room tomorrow, ha.
+
+Priya  10:03
+Ha, good luck. Have a great evening.
+
+Dana Whitfield  10:06
+You too, bye.
+
+Priya  10:08
+Bye.
+
+Transcribed by https://otter.ai
