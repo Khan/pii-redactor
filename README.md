@@ -5,7 +5,9 @@ it in place, and downloads a redacted copy. Detection runs entirely in the
 browser with the [`@newmean-ai/pii`](https://github.com/newmean-ai/pii) large
 model; the document never leaves the machine.
 
-- Drop or pick a `.txt`, `.md` or `.csv` file.
+- Drop or pick a file: text (`.txt`, `.md`), tables (`.csv`, `.tsv`), subtitles
+  (`.vtt`, `.srt`), JSON (`.json`, `.jsonl`), HTML (`.html`, `.htm`), email
+  (`.eml`) or rich text (`.rtf`). See [File formats](#file-formats).
 - Each detected value is replaced by a numbered tag such as `[PERSON_001]` or
   `[DATE_OF_BIRTH_001]`. The same value always gets the same tag, so speakers in
   a transcript stay distinguishable after redaction.
@@ -49,6 +51,27 @@ One-time setup: in the repo's **Settings → Pages**, set **Source** to
 
 Sample documents for trying the redactor live in `testing/`.
 
+## File formats
+
+The redacted download is the same kind of file as the input, still valid for
+the tools that read it. Each format in `src/formats/` marks the parts of the
+document that are not human text. The model reads the document with those
+parts blanked out (same length, so offsets carry over), and redaction never
+touches them. The preview shows them dimmed.
+
+| Format | Scanned | Left alone |
+| --- | --- | --- |
+| `.txt`, `.md` | Everything | — |
+| `.csv`, `.tsv` | Cells, using the library's table mode | Delimiters and quotes |
+| `.vtt`, `.srt` | Captions and `<v Speaker>` names | Header, cue numbers, timings, tags |
+| `.json`, `.jsonl` | String values and numbers; keys are read for context | Keys, quotes, escapes, punctuation. A redacted number becomes a quoted tag, e.g. `"[ID_NUMBER_001]"` |
+| `.html`, `.htm` | Text, comments, scripts, and readable attributes (`alt`, `title`, `href`...) | Tags, character references, styles |
+| `.eml` | Header values (From, To, Subject...), text and HTML parts | Header names, technical headers, quoted-printable escapes, base64 parts |
+| `.rtf` | Body text and document info (`{\author ...}`) | Control words, braces, font and color tables, pictures |
+
+Long runs that can't be read as text, such as an email attachment, collapse to
+a chip in the preview that says they aren't scanned or redacted.
+
 ## How it works
 
 ```
@@ -90,6 +113,12 @@ type-checks against Wonder Blocks' `style` props.
 
 ## Known limitations
 
+- Encoded content is not redacted: base64 email parts (attachments, and bodies
+  sent as base64) and RTF pictures stay as they are. Their file names and the
+  surrounding text are.
+- Escapes split words for the model: `Jos\'e9` in RTF or `Jos=C3=A9` in a
+  quoted-printable email reads as two pieces, and a quoted-printable line break
+  inside a name can leave a letter behind.
 - The model can over-detect (e.g. a capitalized word at the start of a sentence
   read as a name) or miss things. Review the panel before downloading; use
   **Don't redact** for false positives.

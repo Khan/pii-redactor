@@ -32,7 +32,9 @@ export function EmptyState({onFile}: Props) {
             <BodyText size="small" style={styles.hint}>
                 {`File types: ${ACCEPTED_EXTENSIONS.join(", ")}`}
             </BodyText>
-            <FilePickerButton onFile={onFile}>Choose file</FilePickerButton>
+            <View style={styles.action}>
+                <FilePickerButton onFile={onFile}>Choose file</FilePickerButton>
+            </View>
         </View>
     );
 }
@@ -43,6 +45,10 @@ const styles = StyleSheet.create({
         gap: sizing.size_160,
         paddingBlock: sizing.size_960,
         textAlign: "center",
+    },
+    action: {
+        // Sets the button apart from the text above, on top of the gap.
+        marginBlockStart: sizing.size_160,
     },
     hint: {
         color: semanticColor.core.foreground.neutral.subtle,

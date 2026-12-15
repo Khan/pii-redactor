@@ -61,7 +61,7 @@ export default function App() {
                         onHoverEntity={setHoveredEntityId}
                     />
                 ) : (
-                    <DocumentPage label="No document open">
+                    <DocumentPage label="No document open" fill>
                         <EmptyState onFile={session.openFile} />
                     </DocumentPage>
                 )}

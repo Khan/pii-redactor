@@ -1,5 +1,5 @@
 {
-  "_note": "Fictional sample for testing the redactor. All names and contacts are made up.",
+  "_note": "All data in this file is fully fabricated for testing the PII redactor. Any resemblance to real people, schools or contact details is coincidental.",
   "session_id": "a7f3c2",
   "student": {"name": "Jaylen Brooks", "student_id": 20418871, "grade": 7},
   "teacher": {"name": "Dana Whitfield", "email": "dwhitfield@lakeview.example.org"},

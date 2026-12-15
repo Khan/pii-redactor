@@ -36,16 +36,25 @@ type Props = {
 export function DocumentPage({
     label,
     loading,
+    fill,
     children,
 }: {
     label: string;
     /** Detection is running: the page shimmers. */
     loading?: boolean;
+    /** Stretch the page to the available height (never shorter than its
+     *  content), with its content centered vertically. */
+    fill?: boolean;
     children: ReactNode;
 }) {
     return (
         <View style={styles.scroller}>
-            <View tag="article" aria-label={label} aria-busy={loading} style={styles.page}>
+            <View
+                tag="article"
+                aria-label={label}
+                aria-busy={loading}
+                style={[styles.page, fill && styles.fill]}
+            >
                 {loading && <View style={shimmerStyles.overlay} />}
                 {children}
             </View>
@@ -118,6 +127,10 @@ const styles = StyleSheet.create({
         overflow: "auto",
         padding: sizing.size_640,
         backgroundColor: semanticColor.core.background.base.subtle,
+        // Narrow windows: give the card more of the width.
+        "@media (max-width: 1200px)": {
+            padding: sizing.size_240,
+        },
     },
     page: {
         display: "block",
@@ -131,6 +144,13 @@ const styles = StyleSheet.create({
         borderRadius: border.radius.radius_080,
         boxShadow: boxShadow.low,
         position: "relative",
+    },
+    fill: {
+        // The scroller's padding gives equal space above and below.
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        minHeight: "100%",
     },
     title: {
         marginBlockEnd: sizing.size_320,

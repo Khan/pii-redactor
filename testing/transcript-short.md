@@ -1,5 +1,7 @@
 # Tutoring session transcript
 
+> **Note:** All data in this file is fully fabricated for testing the PII redactor. Any resemblance to real people, schools or contact details is coincidental.
+
 **Tutor (Maria Lopez):** Hi Daniel, thanks for joining. Before we start, can you confirm your email is daniel.kim88@gmail.com?
 
 **Student (Daniel Kim):** Yes, that's right. My mom, Sarah Kim, might also email you from sarah.kim@outlook.com.

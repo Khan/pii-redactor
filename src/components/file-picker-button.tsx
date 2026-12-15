@@ -1,5 +1,4 @@
 import Button from "@khanacademy/wonder-blocks-button";
-import uploadIcon from "@phosphor-icons/core/regular/upload-simple.svg";
 import {useRef} from "react";
 import {ACCEPTED_EXTENSIONS} from "../file/read-file";
 
@@ -16,7 +15,6 @@ export function FilePickerButton({onFile, children, kind = "primary"}: Props) {
         <>
             <Button
                 kind={kind}
-                startIcon={uploadIcon}
                 onClick={() => inputRef.current?.click()}
             >
                 {children}
