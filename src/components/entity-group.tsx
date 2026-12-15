@@ -10,10 +10,19 @@ type Props = {
     entities: ReadonlyArray<Entity>;
     excluded: ReadonlySet<string>;
     onToggleExcluded: (entityId: string) => void;
+    hoveredEntityId: string | null;
+    onHoverEntity: (entityId: string | null) => void;
 };
 
 /** A titled list of the entities of one label, e.g. "Email". */
-export function EntityGroup({title, entities, excluded, onToggleExcluded}: Props) {
+export function EntityGroup({
+    title,
+    entities,
+    excluded,
+    onToggleExcluded,
+    hoveredEntityId,
+    onHoverEntity,
+}: Props) {
     return (
         <View tag="section" style={styles.group}>
             <Heading size="small" tag="h3" style={styles.title}>
@@ -26,6 +35,8 @@ export function EntityGroup({title, entities, excluded, onToggleExcluded}: Props
                         entity={entity}
                         excluded={excluded.has(entity.id)}
                         onToggleExcluded={onToggleExcluded}
+                        highlighted={entity.id === hoveredEntityId}
+                        onHover={onHoverEntity}
                     />
                 ))}
             </View>

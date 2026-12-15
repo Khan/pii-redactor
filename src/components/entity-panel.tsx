@@ -11,6 +11,8 @@ type Props = {
     entities: ReadonlyArray<Entity>;
     excluded: ReadonlySet<string>;
     onToggleExcluded: (entityId: string) => void;
+    hoveredEntityId: string | null;
+    onHoverEntity: (entityId: string | null) => void;
 };
 
 function groupByLabel(entities: ReadonlyArray<Entity>): Array<[string, Entity[]]> {
@@ -22,7 +24,13 @@ function groupByLabel(entities: ReadonlyArray<Entity>): Array<[string, Entity[]]
 }
 
 /** Side panel listing every detected entity, grouped by type. */
-export function EntityPanel({entities, excluded, onToggleExcluded}: Props) {
+export function EntityPanel({
+    entities,
+    excluded,
+    onToggleExcluded,
+    hoveredEntityId,
+    onHoverEntity,
+}: Props) {
     const groups = useMemo(() => groupByLabel(entities), [entities]);
 
     return (
@@ -40,6 +48,8 @@ export function EntityPanel({entities, excluded, onToggleExcluded}: Props) {
                         entities={items}
                         excluded={excluded}
                         onToggleExcluded={onToggleExcluded}
+                        hoveredEntityId={hoveredEntityId}
+                        onHoverEntity={onHoverEntity}
                     />
                 ))
             )}

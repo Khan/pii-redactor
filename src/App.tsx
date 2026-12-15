@@ -1,4 +1,5 @@
 import {View} from "@khanacademy/wonder-blocks-core";
+import {useState} from "react";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "./styles/style-sheet";
@@ -16,6 +17,7 @@ export default function App() {
     const session = useRedactionSession();
     const {file, detection} = session;
     const isDone = detection.status === "done";
+    const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
 
     const status = session.fileError ? (
         <BodyText size="small" role="alert" style={styles.error}>
@@ -53,12 +55,16 @@ export default function App() {
                             segments={session.segments}
                             entitiesById={session.entitiesById}
                             monospace={file.kind === "table"}
+                            hoveredEntityId={hoveredEntityId}
+                            onHoverEntity={setHoveredEntityId}
                         />
                         {isDone && (
                             <EntityPanel
                                 entities={session.entities}
                                 excluded={session.excluded}
                                 onToggleExcluded={session.toggleExcluded}
+                                hoveredEntityId={hoveredEntityId}
+                                onHoverEntity={setHoveredEntityId}
                             />
                         )}
                     </>

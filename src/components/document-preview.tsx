@@ -15,10 +15,19 @@ type Props = {
     entitiesById: ReadonlyMap<string, Entity>;
     /** Show the text in a monospace font (tables). */
     monospace?: boolean;
+    /** Entity whose occurrences are highlighted. */
+    hoveredEntityId: string | null;
+    onHoverEntity: (entityId: string | null) => void;
 };
 
 /** Renders the document as a page, with detected PII shown as tags. */
-export function DocumentPreview({segments, entitiesById, monospace}: Props) {
+export function DocumentPreview({
+    segments,
+    entitiesById,
+    monospace,
+    hoveredEntityId,
+    onHoverEntity,
+}: Props) {
     return (
         <View style={styles.scroller}>
             <View
@@ -32,7 +41,15 @@ export function DocumentPreview({segments, entitiesById, monospace}: Props) {
                             ? entitiesById.get(segment.entityId)
                             : undefined;
                     return entity ? (
-                        <RedactedSpan key={i} tag={entity.tag} original={segment.text} />
+                        <RedactedSpan
+                            key={i}
+                            entityId={entity.id}
+                            label={entity.label}
+                            tag={entity.tag}
+                            original={segment.text}
+                            highlighted={entity.id === hoveredEntityId}
+                            onHover={onHoverEntity}
+                        />
                     ) : (
                         <span key={i}>{segment.text}</span>
                     );
