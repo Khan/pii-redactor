@@ -68,7 +68,7 @@ export function DocumentPage({
     wide?: boolean;
     label: string;
     /** The page element, which is positioned: overlays can sit inside it. */
-    pageRef?: RefObject<HTMLElement | null>;
+    pageRef?: RefObject<HTMLElement>;
     /** Detection is running: the page shimmers. */
     loading?: boolean;
     /** Stretch the page to the available height (never shorter than its

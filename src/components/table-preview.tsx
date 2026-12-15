@@ -14,7 +14,7 @@ type Props = {
     title: string;
     rows: Table;
     /** Set on the table: the element text selections are read from. */
-    textRef: RefObject<HTMLElement | null>;
+    textRef: RefObject<HTMLElement>;
     renderCell: (cell: Range) => ReactNode;
 };
 
@@ -26,7 +26,9 @@ type Props = {
 export function TablePreview({title, rows, textRef, renderCell}: Props) {
     // Blank lines carry nothing to show.
     const shown = rows.filter((row) => row.length > 1 || row[0].end > row[0].start);
-    const [header, ...body] = shown.length > 1 ? shown : [null, ...shown];
+    // With more than one row, the first is the header.
+    const header = shown.length > 1 ? shown[0] : null;
+    const body = shown.length > 1 ? shown.slice(1) : shown;
     const columns = Math.max(0, ...shown.map((row) => row.length));
     // Columns of long free text (comments, notes) get room to read.
     const wide = Array.from({length: columns}, (_, c) =>
