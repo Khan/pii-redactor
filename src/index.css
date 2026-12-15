@@ -1,0 +1,18 @@
+/* Wonder Blocks sizes are in rem against a 10px root. */
+html {
+  font-size: 62.5%;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--wb-font-family-sans);
+  font-size: var(--wb-font-body-size-medium);
+  color: var(--wb-semanticColor-core-foreground-neutral-strong);
+  background: var(--wb-semanticColor-core-background-base-default);
+}
