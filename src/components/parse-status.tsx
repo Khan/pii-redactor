@@ -23,10 +23,12 @@ export function ParseStatus({state, entityCount}: Props) {
                 state.progress === null ? "" : ` ${Math.round(state.progress * 100)}%`;
             return (
                 <View style={styles.root} aria-live="polite">
-                    <BodyText size="small" style={styles.text}>
+                    <BodyText size="small" style={[styles.text, styles.label]}>
                         {`${label}…${percent}`}
                     </BodyText>
-                    <ProgressBar value={state.progress} aria-label={label} />
+                    <View style={styles.bar}>
+                        <ProgressBar value={state.progress} aria-label={label} />
+                    </View>
                 </View>
             );
         }
@@ -47,8 +49,22 @@ export function ParseStatus({state, entityCount}: Props) {
 
 const styles = StyleSheet.create({
     root: {
-        gap: sizing.size_040,
-        width: 280,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: sizing.size_120,
+        maxWidth: "100%",
+    },
+    label: {
+        minWidth: 0,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        // Keep the label from shifting as the percentage's digits change.
+        fontVariantNumeric: "tabular-nums",
+    },
+    bar: {
+        width: 160,
+        flexShrink: 0,
     },
     text: {
         color: semanticColor.core.foreground.neutral.subtle,

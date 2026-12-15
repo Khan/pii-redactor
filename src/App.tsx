@@ -52,6 +52,7 @@ export default function App() {
                 {file ? (
                     <>
                         <DocumentPreview
+                            title={file.baseName + file.extension}
                             segments={session.segments}
                             entitiesById={session.entitiesById}
                             monospace={file.kind === "table"}

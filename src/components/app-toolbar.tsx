@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     },
     status: {
         flex: 1,
+        minWidth: 0,
         alignItems: "flex-end",
     },
 });

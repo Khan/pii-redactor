@@ -59,6 +59,9 @@ export function EntityPanel({
 
 const styles = StyleSheet.create({
     panel: {
+        // Block, not WB View's flex column: View's min-height: 0 would
+        // squash the groups to fit and overlap their rows.
+        display: "block",
         width: 360,
         flexShrink: 0,
         overflowY: "auto",

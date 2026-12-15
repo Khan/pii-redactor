@@ -1,5 +1,5 @@
 import {View} from "@khanacademy/wonder-blocks-core";
-import {border, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
+import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {StyleSheet} from "../styles/style-sheet";
 
 type Props = {
@@ -35,17 +35,21 @@ const slide = {
     "100%": {transform: "translateX(250%)"},
 };
 
+const HEIGHT = sizing.size_060;
+// Half the bar's height, so the ends are exactly round.
+const RADIUS = `calc(${HEIGHT} / 2)`;
+
 const styles = StyleSheet.create({
     track: {
         width: "100%",
-        height: sizing.size_060,
-        borderRadius: border.radius.radius_full,
+        height: HEIGHT,
+        borderRadius: RADIUS,
         backgroundColor: semanticColor.core.background.neutral.subtle,
         overflow: "hidden",
     },
     fill: {
         height: "100%",
-        borderRadius: border.radius.radius_full,
+        borderRadius: RADIUS,
         backgroundColor: semanticColor.core.background.instructive.default,
         transition: "width 150ms ease-out",
     },

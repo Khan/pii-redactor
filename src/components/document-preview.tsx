@@ -6,11 +6,14 @@ import {
     semanticColor,
     sizing,
 } from "@khanacademy/wonder-blocks-tokens";
+import {Heading} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "../styles/style-sheet";
 import type {Entity, Segment} from "../redaction/types";
 import {RedactedSpan} from "./redacted-span";
 
 type Props = {
+    /** Shown as the page's heading, e.g. the file name. */
+    title: string;
     segments: ReadonlyArray<Segment>;
     entitiesById: ReadonlyMap<string, Entity>;
     /** Show the text in a monospace font (tables). */
@@ -22,6 +25,7 @@ type Props = {
 
 /** Renders the document as a page, with detected PII shown as tags. */
 export function DocumentPreview({
+    title,
     segments,
     entitiesById,
     monospace,
@@ -33,27 +37,32 @@ export function DocumentPreview({
             <View
                 tag="article"
                 aria-label="Document preview"
-                style={[styles.page, monospace && styles.monospace]}
+                style={styles.page}
             >
-                {segments.map((segment, i) => {
-                    const entity =
-                        segment.kind === "entity"
-                            ? entitiesById.get(segment.entityId)
-                            : undefined;
-                    return entity ? (
-                        <RedactedSpan
-                            key={i}
-                            entityId={entity.id}
-                            label={entity.label}
-                            tag={entity.tag}
-                            original={segment.text}
-                            highlighted={entity.id === hoveredEntityId}
-                            onHover={onHoverEntity}
-                        />
-                    ) : (
-                        <span key={i}>{segment.text}</span>
-                    );
-                })}
+                <Heading size="xlarge" tag="h2" style={styles.title}>
+                    {title}
+                </Heading>
+                <View style={[styles.text, monospace && styles.monospace]}>
+                    {segments.map((segment, i) => {
+                        const entity =
+                            segment.kind === "entity"
+                                ? entitiesById.get(segment.entityId)
+                                : undefined;
+                        return entity ? (
+                            <RedactedSpan
+                                key={i}
+                                entityId={entity.id}
+                                label={entity.label}
+                                tag={entity.tag}
+                                original={segment.text}
+                                highlighted={entity.id === hoveredEntityId}
+                                onHover={onHoverEntity}
+                            />
+                        ) : (
+                            <span key={i}>{segment.text}</span>
+                        );
+                    })}
+                </View>
             </View>
         </View>
     );
@@ -61,10 +70,13 @@ export function DocumentPreview({
 
 const styles = StyleSheet.create({
     scroller: {
+        // Block, not WB View's flex column: View's min-height: 0 would let
+        // the page shrink to the viewport and its text overflow the card.
+        display: "block",
         flex: 1,
         minWidth: 0,
         overflow: "auto",
-        padding: sizing.size_320,
+        padding: sizing.size_640,
         backgroundColor: semanticColor.core.background.base.subtle,
     },
     page: {
@@ -78,6 +90,13 @@ const styles = StyleSheet.create({
         border: `${border.width.thin} solid ${semanticColor.core.border.neutral.subtle}`,
         borderRadius: border.radius.radius_080,
         boxShadow: boxShadow.low,
+    },
+    title: {
+        marginBlockEnd: sizing.size_320,
+        overflowWrap: "anywhere",
+    },
+    text: {
+        display: "block",
         whiteSpace: "pre-wrap",
         overflowWrap: "anywhere",
         fontSize: font.body.size.medium,
