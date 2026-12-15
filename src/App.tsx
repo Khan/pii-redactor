@@ -38,7 +38,7 @@ export default function App() {
                 actions={
                     file && (
                         <FilePickerButton kind="tertiary" onFile={session.openFile}>
-                            Open another file
+                            Open file
                         </FilePickerButton>
                     )
                 }

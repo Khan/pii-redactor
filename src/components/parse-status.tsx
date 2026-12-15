@@ -18,13 +18,11 @@ export function ParseStatus({state, entityCount}: Props) {
         case "idle":
             return null;
         case "parsing": {
-            const label = `Finding PII with the ${MODEL_SIZE} model`;
-            const percent =
-                state.progress === null ? "" : ` ${Math.round(state.progress * 100)}%`;
+            const label = `Finding PII with ${MODEL_SIZE} model`;
             return (
                 <View style={styles.root} aria-live="polite">
                     <BodyText size="small" style={[styles.text, styles.label]}>
-                        {`${label}…${percent}`}
+                        {label}
                     </BodyText>
                     <View style={styles.bar}>
                         <ProgressBar value={state.progress} aria-label={label} />
