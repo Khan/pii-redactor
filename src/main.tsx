@@ -3,6 +3,9 @@ import {createRoot} from "react-dom/client";
 import "@khanacademy/wonder-blocks-tokens/styles.css";
 import "./index.css";
 import App from "./App";
+import {applyTheme} from "./theme";
+
+applyTheme();
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>

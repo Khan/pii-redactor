@@ -4,7 +4,7 @@ import {ActionItem, ActionMenu} from "@khanacademy/wonder-blocks-dropdown";
 import IconButton from "@khanacademy/wonder-blocks-icon-button";
 import {font, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
-import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg";
+import dotsThreeIcon from "@phosphor-icons/core/bold/dots-three-bold.svg";
 import {StyleSheet} from "../styles/style-sheet";
 import type {Entity} from "../redaction/types";
 
@@ -44,7 +44,7 @@ export function EntityRow({entity, excluded, onToggleExcluded}: Props) {
                         icon={dotsThreeIcon}
                         kind="tertiary"
                         actionType="neutral"
-                        size="small"
+                        size="medium"
                         aria-label={`Actions for ${entity.value}`}
                     />
                 )}

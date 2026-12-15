@@ -23,7 +23,7 @@ export function RedactedSpan({tag, original}: Props) {
 
 const styles = StyleSheet.create({
     tag: {
-        backgroundColor: semanticColor.core.background.neutral.strong,
+        backgroundColor: semanticColor.core.background.base.strong,
         color: semanticColor.core.foreground.knockout.default,
         borderRadius: border.radius.radius_040,
         paddingInline: sizing.size_040,
