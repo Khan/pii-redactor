@@ -2,6 +2,7 @@ import {useCallback, useMemo, useState} from "react";
 import {isAcceptedFile, readFile, ACCEPTED_EXTENSIONS, type LoadedFile} from "./file/read-file";
 import {usePiiDetection} from "./pii/use-pii-detection";
 import {applyRedaction} from "./redaction/apply-redaction";
+import {clipDetections} from "./formats/formats";
 import {buildEntities} from "./redaction/build-entities";
 import {segmentText} from "./redaction/segment-text";
 
@@ -25,7 +26,7 @@ export function useRedactionSession() {
             setFileError(null);
             setFile(loaded);
             setExcluded(new Set());
-            detect(loaded.text, loaded.kind);
+            detect(loaded.scanText, loaded.format.table ? "table" : "text");
         },
         [detect],
     );
@@ -43,7 +44,15 @@ export function useRedactionSession() {
     const {entities, spans} = useMemo(
         () =>
             file && detection.status === "done"
-                ? buildEntities(file.text, detection.detections)
+                ? buildEntities(
+                      file.text,
+                      clipDetections(
+                          file.text,
+                          detection.detections,
+                          file.protectedRanges,
+                          file.atoms,
+                      ),
+                  )
                 : {entities: [], spans: []},
         [file, detection],
     );
@@ -54,12 +63,12 @@ export function useRedactionSession() {
     );
 
     const segments = useMemo(
-        () => (file ? segmentText(file.text, spans, excluded) : []),
+        () => (file ? segmentText(file.text, spans, excluded, file.protectedRanges) : []),
         [file, spans, excluded],
     );
 
     const getRedactedText = useCallback(
-        () => (file ? applyRedaction(file.text, spans, entities, excluded) : ""),
+        () => (file ? applyRedaction(file.text, spans, entities, excluded, file.atoms) : ""),
         [file, spans, entities, excluded],
     );
 

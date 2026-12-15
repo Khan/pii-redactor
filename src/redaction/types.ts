@@ -25,4 +25,6 @@ export type EntitySpan = Detection & {entityId: string};
 
 export type Segment =
     | {kind: "text"; text: string}
-    | {kind: "entity"; text: string; entityId: string};
+    /** Markup or data the model did not read, e.g. a timestamp or a JSON key. */
+    | {kind: "protected"; text: string}
+    | {kind: "entity"; text: string; entityId: string; start: number};

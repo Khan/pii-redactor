@@ -4,7 +4,7 @@ import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "./styles/style-sheet";
 import {AppToolbar} from "./components/app-toolbar";
-import {DocumentPreview} from "./components/document-preview";
+import {DocumentPage, DocumentPreview} from "./components/document-preview";
 import {EmptyState} from "./components/empty-state";
 import {EntityPanel} from "./components/entity-panel";
 import {FileDropZone} from "./components/file-drop-zone";
@@ -17,6 +17,7 @@ export default function App() {
     const session = useRedactionSession();
     const {file, detection} = session;
     const isDone = detection.status === "done";
+    const isParsing = detection.status === "parsing";
     const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
 
     const status = session.fileError ? (
@@ -50,28 +51,29 @@ export default function App() {
             />
             <FileDropZone onFile={session.openFile}>
                 {file ? (
-                    <>
-                        <DocumentPreview
-                            title={file.baseName + file.extension}
-                            segments={session.segments}
-                            entitiesById={session.entitiesById}
-                            monospace={file.kind === "table"}
-                            hoveredEntityId={hoveredEntityId}
-                            onHoverEntity={setHoveredEntityId}
-                        />
-                        {isDone && (
-                            <EntityPanel
-                                entities={session.entities}
-                                excluded={session.excluded}
-                                onToggleExcluded={session.toggleExcluded}
-                                hoveredEntityId={hoveredEntityId}
-                                onHoverEntity={setHoveredEntityId}
-                            />
-                        )}
-                    </>
+                    <DocumentPreview
+                        title={file.baseName + file.extension}
+                        segments={session.segments}
+                        entitiesById={session.entitiesById}
+                        monospace={file.format.monospace}
+                        loading={isParsing}
+                        hoveredEntityId={hoveredEntityId}
+                        onHoverEntity={setHoveredEntityId}
+                    />
                 ) : (
-                    <EmptyState onFile={session.openFile} />
+                    <DocumentPage label="No document open">
+                        <EmptyState onFile={session.openFile} />
+                    </DocumentPage>
                 )}
+                <EntityPanel
+                    noDocument={!file || detection.status === "error"}
+                    loading={isParsing}
+                    entities={session.entities}
+                    excluded={session.excluded}
+                    onToggleExcluded={session.toggleExcluded}
+                    hoveredEntityId={hoveredEntityId}
+                    onHoverEntity={setHoveredEntityId}
+                />
             </FileDropZone>
         </View>
     );

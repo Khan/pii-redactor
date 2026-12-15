@@ -1,8 +1,10 @@
 import Button from "@khanacademy/wonder-blocks-button";
 import {View} from "@khanacademy/wonder-blocks-core";
+import {PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
 import {border, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
 import downloadIcon from "@phosphor-icons/core/regular/download-simple.svg";
+import lockIcon from "@phosphor-icons/core/fill/lock-fill.svg";
 import {StyleSheet} from "../styles/style-sheet";
 import type {ReactNode} from "react";
 
@@ -21,9 +23,15 @@ export function AppToolbar({fileName, status, actions, canDownload, onDownload}:
     return (
         <View tag="header" style={styles.bar}>
             <View style={styles.title}>
-                <Heading size="medium" tag="h1">
-                    PII Redactor
-                </Heading>
+                <View style={styles.brand}>
+                    <PhosphorIcon
+                        icon={lockIcon}
+                        size="medium"
+                    />
+                    <Heading size="medium" tag="h1">
+                        PII Redactor
+                    </Heading>
+                </View>
                 {fileName && (
                     <BodyText size="small" style={styles.fileName}>
                         {fileName}
@@ -51,9 +59,15 @@ const styles = StyleSheet.create({
     },
     title: {
         flexDirection: "row",
-        alignItems: "baseline",
+        alignItems: "center",
         gap: sizing.size_120,
         minWidth: 0,
+    },
+    brand: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: sizing.size_080,
+        flexShrink: 0,
     },
     fileName: {
         color: semanticColor.core.foreground.neutral.subtle,

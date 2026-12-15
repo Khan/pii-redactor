@@ -1,28 +1,37 @@
-import type {DocumentKind} from "../pii/worker-protocol";
+import {ACCEPTED_EXTENSIONS, formatFor, prepare, type Format, type Prepared} from "../formats/formats";
 
-export const ACCEPTED_EXTENSIONS = [".txt", ".md", ".csv"] as const;
+export {ACCEPTED_EXTENSIONS};
 
-export type LoadedFile = {
+export type LoadedFile = Prepared & {
     /** File name without extension, e.g. "transcript". */
     baseName: string;
     /** Extension including the dot, e.g. ".md". */
     extension: string;
     text: string;
-    kind: DocumentKind;
+    format: Format;
 };
 
 export function isAcceptedFile(file: File): boolean {
-    const name = file.name.toLowerCase();
-    return ACCEPTED_EXTENSIONS.some((ext) => name.endsWith(ext));
+    return formatFor(extensionOf(file.name)) !== undefined;
+}
+
+function extensionOf(name: string): string {
+    const dot = name.lastIndexOf(".");
+    return dot < 0 ? "" : name.slice(dot).toLowerCase();
 }
 
 export async function readFile(file: File): Promise<LoadedFile> {
-    const dot = file.name.lastIndexOf(".");
-    const extension = file.name.slice(dot).toLowerCase();
+    const extension = extensionOf(file.name);
+    const format = formatFor(extension);
+    if (!format) {
+        throw new Error(`Unsupported file type: ${file.name}`);
+    }
+    const text = await file.text();
     return {
-        baseName: file.name.slice(0, dot),
+        baseName: file.name.slice(0, file.name.length - extension.length),
         extension,
-        text: await file.text(),
-        kind: extension === ".csv" ? "table" : "text",
+        text,
+        format,
+        ...prepare(text, format),
     };
 }

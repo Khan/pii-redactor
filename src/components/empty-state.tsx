@@ -4,26 +4,33 @@ import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
 import fileTextIcon from "@phosphor-icons/core/regular/file-text.svg";
 import {StyleSheet} from "../styles/style-sheet";
+import {ACCEPTED_EXTENSIONS} from "../file/read-file";
 import {FilePickerButton} from "./file-picker-button";
 
 type Props = {
     onFile: (file: File) => void;
 };
 
-/** Shown before a document is loaded. */
+/** Shown in the document card before a document is loaded. */
 export function EmptyState({onFile}: Props) {
     return (
         <View style={styles.root}>
             <PhosphorIcon
                 icon={fileTextIcon}
-                size="xlarge"
+                size="large"
                 color={semanticColor.core.foreground.neutral.subtle}
             />
             <Heading size="large" tag="h2">
-                Drop a document here
+                Drop a document
             </Heading>
             <BodyText style={styles.hint}>
-                .txt, .md or .csv. Everything stays in your browser.
+                All processing happens right here.
+            </BodyText>
+            <BodyText style={styles.hint}>
+                No data is ever sent elsewhere.
+            </BodyText>
+            <BodyText size="small" style={styles.hint}>
+                {`File types: ${ACCEPTED_EXTENSIONS.join(", ")}`}
             </BodyText>
             <FilePickerButton onFile={onFile}>Choose file</FilePickerButton>
         </View>
@@ -32,11 +39,9 @@ export function EmptyState({onFile}: Props) {
 
 const styles = StyleSheet.create({
     root: {
-        flex: 1,
         alignItems: "center",
-        justifyContent: "center",
         gap: sizing.size_160,
-        padding: sizing.size_320,
+        paddingBlock: sizing.size_960,
         textAlign: "center",
     },
     hint: {

@@ -1,0 +1,12 @@
+{
+  "_note": "Fictional sample for testing the redactor. All names and contacts are made up.",
+  "session_id": "a7f3c2",
+  "student": {"name": "Jaylen Brooks", "student_id": 20418871, "grade": 7},
+  "teacher": {"name": "Dana Whitfield", "email": "dwhitfield@lakeview.example.org"},
+  "messages": [
+    {"role": "student", "text": "hi im jaylen, my mom sarah brooks said to ask about fractions"},
+    {"role": "tutor", "text": "Hi Jaylen! Let's start with \"equivalent fractions\". What is 2/4 simplified?"},
+    {"role": "student", "text": "1/2. also can you email my mom at sbrooks.home@example.com"},
+    {"role": "tutor", "text": "I can't send email, but you could ask Ms. Whitfield to share your progress."}
+  ]
+}

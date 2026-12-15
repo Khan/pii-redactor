@@ -6,8 +6,17 @@ import {useMemo} from "react";
 import {labelDisplayName, labelOrder} from "../pii/labels";
 import type {Entity} from "../redaction/types";
 import {EntityGroup} from "./entity-group";
+import {shimmerStyles} from "./shimmer";
+
+/** Placeholder groups shown while detection runs: rows per group. */
+const SKELETON_GROUPS = [4, 2, 3];
+const VALUE_WIDTHS = ["70%", "50%", "62%", "44%"];
 
 type Props = {
+    /** No document is open yet. */
+    noDocument?: boolean;
+    /** Detection is still running: show placeholder groups. */
+    loading?: boolean;
     entities: ReadonlyArray<Entity>;
     excluded: ReadonlySet<string>;
     onToggleExcluded: (entityId: string) => void;
@@ -25,6 +34,8 @@ function groupByLabel(entities: ReadonlyArray<Entity>): Array<[string, Entity[]]
 
 /** Side panel listing every detected entity, grouped by type. */
 export function EntityPanel({
+    noDocument,
+    loading,
     entities,
     excluded,
     onToggleExcluded,
@@ -34,11 +45,17 @@ export function EntityPanel({
     const groups = useMemo(() => groupByLabel(entities), [entities]);
 
     return (
-        <View tag="aside" aria-label="Detected PII" style={styles.panel}>
+        <View tag="aside" aria-label="Detected PII" aria-busy={loading} style={styles.panel}>
             <Heading size="medium" tag="h2">
                 Detected PII
             </Heading>
-            {groups.length === 0 ? (
+            {noDocument ? (
+                <BodyText style={styles.empty}>
+                    PII found in your document will be listed here.
+                </BodyText>
+            ) : loading ? (
+                <PanelSkeleton />
+            ) : groups.length === 0 ? (
                 <BodyText style={styles.empty}>No PII found in this document.</BodyText>
             ) : (
                 groups.map(([label, items]) => (
@@ -57,6 +74,31 @@ export function EntityPanel({
     );
 }
 
+/** Gray, shimmering stand-ins for groups and rows. */
+function PanelSkeleton() {
+    return (
+        <View aria-hidden={true}>
+            {SKELETON_GROUPS.map((rows, g) => (
+                <View key={g} style={styles.skeletonGroup}>
+                    <View style={[shimmerStyles.block, styles.skeletonTitle]} />
+                    {Array.from({length: rows}, (_, r) => (
+                        <View key={r} style={styles.skeletonRow}>
+                            <View
+                                style={[
+                                    shimmerStyles.block,
+                                    styles.skeletonValue,
+                                    {width: VALUE_WIDTHS[(g + r) % VALUE_WIDTHS.length]},
+                                ]}
+                            />
+                            <View style={[shimmerStyles.block, styles.skeletonTag]} />
+                        </View>
+                    ))}
+                </View>
+            ))}
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
     panel: {
         // Block, not WB View's flex column: View's min-height: 0 would
@@ -68,6 +110,28 @@ const styles = StyleSheet.create({
         padding: sizing.size_240,
         borderInlineStart: `${border.width.thin} solid ${semanticColor.core.border.neutral.subtle}`,
         backgroundColor: semanticColor.core.background.base.default,
+    },
+    skeletonGroup: {
+        gap: sizing.size_160,
+        paddingBlock: sizing.size_160,
+        borderBlockEnd: `${border.width.thin} solid ${semanticColor.core.border.neutral.subtle}`,
+    },
+    skeletonTitle: {
+        width: "40%",
+        height: sizing.size_160,
+        borderRadius: border.radius.radius_040,
+    },
+    skeletonRow: {
+        gap: sizing.size_060,
+    },
+    skeletonValue: {
+        height: sizing.size_140,
+        borderRadius: border.radius.radius_040,
+    },
+    skeletonTag: {
+        width: sizing.size_960,
+        height: sizing.size_100,
+        borderRadius: border.radius.radius_040,
     },
     empty: {
         marginBlockStart: sizing.size_160,
