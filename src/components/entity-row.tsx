@@ -1,4 +1,4 @@
-import {NeutralBadge} from "@khanacademy/wonder-blocks-badge";
+import {NeutralBadge, StatusBadge} from "@khanacademy/wonder-blocks-badge";
 import {DetailCell} from "@khanacademy/wonder-blocks-cell";
 import {View} from "@khanacademy/wonder-blocks-core";
 import {ActionItem, ActionMenu} from "@khanacademy/wonder-blocks-dropdown";
@@ -69,8 +69,13 @@ export function EntityRow({
                         </BodyText>
                     }
                     rightAccessory={
-                        occurrences > 1 ? (
-                            <NeutralBadge tag="span" label={position ?? String(occurrences)} />
+                        // Selected: an info badge with the position, even for a
+                        // single occurrence ("1 of 1"). Hovered and selected
+                        // cells share a fill in this theme, so this is the cue.
+                        position ? (
+                            <StatusBadge tag="span" kind="info" label={position} />
+                        ) : occurrences > 1 ? (
+                            <NeutralBadge tag="span" label={String(occurrences)} />
                         ) : undefined
                     }
                     horizontalRule="none"
