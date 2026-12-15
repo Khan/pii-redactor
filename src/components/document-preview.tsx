@@ -9,7 +9,12 @@ import {
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "../styles/style-sheet";
 import type {Entity, Segment} from "../redaction/types";
-import type {ReactNode} from "react";
+import {useEffect, type ReactNode} from "react";
+import {
+    CURRENT_OCCURRENCE_ID,
+    scrollToId,
+    type NavigationRequest,
+} from "../use-occurrence-navigation";
 import {RedactedSpan} from "./redacted-span";
 import {shimmerStyles} from "./shimmer";
 
@@ -30,6 +35,11 @@ type Props = {
     /** Entity whose occurrences are highlighted. */
     hoveredEntityId: string | null;
     onHoverEntity: (entityId: string | null) => void;
+    /** The current occurrence, scrolled to when the panel asks for it. */
+    current: NavigationRequest | null;
+    onSelectOccurrence: (entityId: string, occurrence: number) => void;
+    /** Entities set to "Don't redact": shown with their real text. */
+    excluded: ReadonlySet<string>;
 };
 
 /** The scrolling area and the page card that documents are shown on. */
@@ -71,7 +81,17 @@ export function DocumentPreview({
     loading,
     hoveredEntityId,
     onHoverEntity,
+    current,
+    onSelectOccurrence,
+    excluded,
 }: Props) {
+    useEffect(() => {
+        if (current?.scrollTarget === "document") {
+            scrollToId(CURRENT_OCCURRENCE_ID, "center");
+        }
+    }, [current]);
+
+    const seen = new Map<string, number>();
     return (
         <DocumentPage label="Document preview" loading={loading}>
             <Heading size="xlarge" tag="h2" style={styles.title}>
@@ -98,7 +118,12 @@ export function DocumentPreview({
                             </StyledSpan>
                         );
                     }
-                    return entity ? (
+                    if (!entity) {
+                        return <span key={i}>{segment.text}</span>;
+                    }
+                    const occurrence = seen.get(entity.id) ?? 0;
+                    seen.set(entity.id, occurrence + 1);
+                    return (
                         <RedactedSpan
                             key={i}
                             entityId={entity.id}
@@ -107,9 +132,13 @@ export function DocumentPreview({
                             original={segment.text}
                             highlighted={entity.id === hoveredEntityId}
                             onHover={onHoverEntity}
+                            occurrence={occurrence}
+                            current={
+                                current?.entityId === entity.id && current.index === occurrence
+                            }
+                            onSelect={onSelectOccurrence}
+                            excluded={excluded.has(entity.id)}
                         />
-                    ) : (
-                        <span key={i}>{segment.text}</span>
                     );
                 })}
             </View>

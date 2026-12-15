@@ -4,6 +4,7 @@ import {border, font, semanticColor, sizing} from "@khanacademy/wonder-blocks-to
 import Tooltip from "@khanacademy/wonder-blocks-tooltip";
 import {memo} from "react";
 import {labelIcon} from "../pii/label-icons";
+import {CURRENT_OCCURRENCE_ID} from "../use-occurrence-navigation";
 import {StyleSheet} from "../styles/style-sheet";
 
 const StyledSpan = addStyle("span");
@@ -19,11 +20,21 @@ type Props = {
     /** Whether this entity is hovered here or in the side panel. */
     highlighted: boolean;
     onHover: (entityId: string | null) => void;
+    /** Which occurrence of the entity this is, in document order. */
+    occurrence: number;
+    /** This is the current occurrence: outlined, and the scroll target. */
+    current: boolean;
+    /** Selects this occurrence, scrolling the panel to its row. */
+    onSelect: (entityId: string, occurrence: number) => void;
+    /** Set to "Don't redact": shows the real text on a light bubble, so it
+     *  stays findable and can be redacted again. */
+    excluded: boolean;
 };
 
 /**
  * An inverted inline box showing a type icon and the redaction tag, with the
- * original on hover.
+ * original on hover. When the value is not being redacted, a light box with
+ * the original text instead, and the tag on hover.
  */
 export const RedactedSpan = memo(function RedactedSpan({
     entityId,
@@ -32,17 +43,42 @@ export const RedactedSpan = memo(function RedactedSpan({
     original,
     highlighted,
     onHover,
+    occurrence,
+    current,
+    onSelect,
+    excluded,
 }: Props) {
     const icon = labelIcon(label);
+    const tagText = tag.replace(/^\[|\]$/g, "");
     return (
-        <Tooltip content={original} placement="top">
+        <Tooltip
+            content={excluded ? `Not redacted (${tagText})` : original}
+            placement="top"
+            variant="strong"
+        >
             <StyledSpan
-                style={[styles.tag, highlighted && styles.highlighted]}
+                id={current ? CURRENT_OCCURRENCE_ID : undefined}
+                role="button"
+                tabIndex={0}
+                aria-current={current || undefined}
+                style={[
+                    styles.tag,
+                    ...(excluded
+                        ? [styles.excluded, (highlighted || current) && styles.excludedActive]
+                        : [highlighted && styles.highlighted, current && styles.current]),
+                ]}
                 onMouseEnter={() => onHover(entityId)}
                 onMouseLeave={() => onHover(null)}
+                onClick={() => onSelect(entityId, occurrence)}
+                onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onSelect(entityId, occurrence);
+                    }
+                }}
             >
                 {icon && <PhosphorIcon icon={icon} size="small" style={styles.icon} />}
-                {tag.replace(/^\[|\]$/g, "")}
+                {excluded ? original : tagText}
             </StyledSpan>
         </Tooltip>
     );
@@ -61,10 +97,34 @@ const styles = StyleSheet.create({
         fontWeight: font.weight.bold as 700,
         boxDecorationBreak: "clone",
         WebkitBoxDecorationBreak: "clone",
-        cursor: "default",
+        cursor: "pointer",
+        ":focus-visible": {
+            outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
+            outlineOffset: border.width.medium,
+        },
+    },
+    excluded: {
+        backgroundColor: semanticColor.core.background.neutral.subtle,
+        color: semanticColor.core.foreground.neutral.strong,
+        // The real text, at its own size and weight, so it reads as content.
+        fontSize: "inherit",
+        fontWeight: "inherit" as unknown as 400,
+    },
+    /** Hovered or current while not redacted: a step darker, still gray and
+     *  quiet. WB has no background token between these two grays, so this
+     *  borrows the subtle border gray. */
+    excludedActive: {
+        backgroundColor: semanticColor.core.border.neutral.subtle,
     },
     highlighted: {
         backgroundColor: semanticColor.core.background.instructive.default,
+        color: semanticColor.core.foreground.knockout.default,
+    },
+    current: {
+        backgroundColor: semanticColor.core.background.instructive.default,
+        color: semanticColor.core.foreground.knockout.default,
+        outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
+        outlineOffset: border.width.medium,
     },
     icon: {
         display: "inline-block",

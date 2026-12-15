@@ -3,6 +3,7 @@ import {border, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "../styles/style-sheet";
 import type {Entity} from "../redaction/types";
+import type {NavigationRequest} from "../use-occurrence-navigation";
 import {EntityRow} from "./entity-row";
 
 type Props = {
@@ -12,6 +13,9 @@ type Props = {
     onToggleExcluded: (entityId: string) => void;
     hoveredEntityId: string | null;
     onHoverEntity: (entityId: string | null) => void;
+    occurrenceCounts: ReadonlyMap<string, number>;
+    current: NavigationRequest | null;
+    onGoToNext: (entityId: string) => void;
 };
 
 /** A titled list of the entities of one label, e.g. "Email". */
@@ -22,6 +26,9 @@ export function EntityGroup({
     onToggleExcluded,
     hoveredEntityId,
     onHoverEntity,
+    occurrenceCounts,
+    current,
+    onGoToNext,
 }: Props) {
     return (
         <View tag="section" style={styles.group}>
@@ -37,6 +44,9 @@ export function EntityGroup({
                         onToggleExcluded={onToggleExcluded}
                         highlighted={entity.id === hoveredEntityId}
                         onHover={onHoverEntity}
+                        occurrences={occurrenceCounts.get(entity.id) ?? 0}
+                        currentIndex={current?.entityId === entity.id ? current.index : null}
+                        onGoToNext={onGoToNext}
                     />
                 ))}
             </View>

@@ -2,9 +2,14 @@ import {View} from "@khanacademy/wonder-blocks-core";
 import {border, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "../styles/style-sheet";
-import {useMemo} from "react";
+import {useEffect, useMemo} from "react";
 import {labelDisplayName, labelOrder} from "../pii/labels";
 import type {Entity} from "../redaction/types";
+import {
+    CURRENT_ROW_ID,
+    scrollToId,
+    type NavigationRequest,
+} from "../use-occurrence-navigation";
 import {EntityGroup} from "./entity-group";
 import {shimmerStyles} from "./shimmer";
 
@@ -22,6 +27,10 @@ type Props = {
     onToggleExcluded: (entityId: string) => void;
     hoveredEntityId: string | null;
     onHoverEntity: (entityId: string | null) => void;
+    occurrenceCounts: ReadonlyMap<string, number>;
+    /** The current occurrence; its row is scrolled to when a tag asks. */
+    current: NavigationRequest | null;
+    onGoToNext: (entityId: string) => void;
 };
 
 function groupByLabel(entities: ReadonlyArray<Entity>): Array<[string, Entity[]]> {
@@ -41,8 +50,17 @@ export function EntityPanel({
     onToggleExcluded,
     hoveredEntityId,
     onHoverEntity,
+    occurrenceCounts,
+    current,
+    onGoToNext,
 }: Props) {
     const groups = useMemo(() => groupByLabel(entities), [entities]);
+
+    useEffect(() => {
+        if (current?.scrollTarget === "panel") {
+            scrollToId(CURRENT_ROW_ID, "nearest");
+        }
+    }, [current]);
 
     return (
         <View tag="aside" aria-label="Detected PII" aria-busy={loading} style={styles.panel}>
@@ -67,6 +85,9 @@ export function EntityPanel({
                         onToggleExcluded={onToggleExcluded}
                         hoveredEntityId={hoveredEntityId}
                         onHoverEntity={onHoverEntity}
+                        occurrenceCounts={occurrenceCounts}
+                        current={current}
+                        onGoToNext={onGoToNext}
                     />
                 ))
             )}

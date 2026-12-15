@@ -62,9 +62,12 @@ export function useRedactionSession() {
         [entities],
     );
 
+    // Every detected value, excluded or not: the preview shows excluded values
+    // as light tags so they can be redacted again. The download
+    // (applyRedaction) leaves them as plain, unmarked text.
     const segments = useMemo(
-        () => (file ? segmentText(file.text, spans, excluded, file.protectedRanges) : []),
-        [file, spans, excluded],
+        () => (file ? segmentText(file.text, spans, undefined, file.protectedRanges) : []),
+        [file, spans],
     );
 
     const getRedactedText = useCallback(

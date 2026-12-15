@@ -5,8 +5,9 @@ import IconButton from "@khanacademy/wonder-blocks-icon-button";
 import {border, font, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 import dotsThreeIcon from "@phosphor-icons/core/bold/dots-three-bold.svg";
-import {StyleSheet} from "../styles/style-sheet";
+import {StyleSheet, css} from "../styles/style-sheet";
 import type {Entity} from "../redaction/types";
+import {CURRENT_ROW_ID} from "../use-occurrence-navigation";
 
 type Props = {
     entity: Entity;
@@ -15,35 +16,71 @@ type Props = {
     /** Whether this entity is hovered here or in the document. */
     highlighted: boolean;
     onHover: (entityId: string | null) => void;
+    /** Number of tags for this entity in the document. */
+    occurrences: number;
+    /** Index of the current occurrence, when this entity is the current one. */
+    currentIndex: number | null;
+    /** Scrolls the document to this entity's next occurrence. */
+    onGoToNext: (entityId: string) => void;
 };
 
 /** One detected value: its text, tag, occurrence count and actions. */
-export function EntityRow({entity, excluded, onToggleExcluded, highlighted, onHover}: Props) {
+export function EntityRow({
+    entity,
+    excluded,
+    onToggleExcluded,
+    highlighted,
+    onHover,
+    occurrences,
+    currentIndex,
+    onGoToNext,
+}: Props) {
+    const isCurrent = currentIndex !== null;
+    const position = isCurrent ? `${currentIndex + 1} of ${occurrences}` : null;
     return (
-        <View
-            tag="li"
-            style={[styles.row, highlighted && styles.highlighted]}
-            onMouseEnter={() => onHover(entity.id)}
-            onMouseLeave={() => onHover(null)}
-        >
-            <View style={styles.text}>
-                <BodyText
-                    size="small"
-                    weight="semi"
-                    style={[styles.value, excluded && styles.excluded]}
-                >
-                    {entity.value}
-                </BodyText>
-                <BodyText size="xsmall" style={styles.tag}>
-                    {excluded ? "Not redacted" : entity.tag}
-                </BodyText>
-            </View>
-            {entity.count > 1 && (
-                <NeutralBadge
-                    label={String(entity.count)}
-                    aria-label={`${entity.count} occurrences`}
-                />
-            )}
+        <View tag="li" id={isCurrent ? CURRENT_ROW_ID : undefined} style={styles.row}>
+            {/* The value, its tag line and the count badge are one button: it
+                highlights the row and the document on hover, and steps
+                through the value's tags in the document. The actions menu
+                sits outside it. */}
+            <button
+                type="button"
+                className={css(
+                    styles.trigger,
+                    (highlighted || isCurrent) && styles.highlighted,
+                )}
+                disabled={occurrences === 0}
+                aria-label={[
+                    entity.value,
+                    excluded ? "not redacted" : entity.tag,
+                    position && `showing ${position}`,
+                    occurrences > 1
+                        ? `show the next of ${occurrences} occurrences in the document`
+                        : "show in the document",
+                ]
+                    .filter(Boolean)
+                    .join(", ")}
+                onMouseEnter={() => onHover(entity.id)}
+                onMouseLeave={() => onHover(null)}
+                onClick={() => onGoToNext(entity.id)}
+            >
+                <View tag="span" style={styles.text}>
+                    <BodyText
+                        tag="span"
+                        size="small"
+                        weight="semi"
+                        style={[styles.value, excluded && styles.excluded]}
+                    >
+                        {entity.value}
+                    </BodyText>
+                    <BodyText tag="span" size="xsmall" style={styles.tag}>
+                        {excluded ? "Not redacted" : entity.tag}
+                    </BodyText>
+                </View>
+                {occurrences > 1 && (
+                    <NeutralBadge tag="span" label={position ?? String(occurrences)} />
+                )}
+            </button>
             <ActionMenu
                 menuText="Actions"
                 alignment="right"
@@ -70,17 +107,40 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: "row",
         alignItems: "center",
+        gap: sizing.size_040,
+    },
+    /** The button around the value, tag line and badge. Its padding bleeds
+     *  past the panel's text edge so the highlight has room. */
+    trigger: {
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        alignItems: "center",
         gap: sizing.size_080,
         paddingBlock: sizing.size_080,
-        // Bleed the highlight past the panel's padding-aligned text.
         paddingInline: sizing.size_080,
-        marginInline: `calc(-1 * ${sizing.size_080})`,
+        marginInlineStart: `calc(-1 * ${sizing.size_080})`,
+        border: "none",
         borderRadius: border.radius.radius_080,
+        background: "none",
+        font: "inherit",
+        color: "inherit",
+        textAlign: "start",
+        cursor: "pointer",
+        ":focus-visible": {
+            outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
+            outlineOffset: border.width.none,
+        },
+        ":disabled": {
+            cursor: "default",
+        },
     },
     highlighted: {
         backgroundColor: semanticColor.core.background.instructive.subtle,
     },
     text: {
+        display: "flex",
+        flexDirection: "column",
         flex: 1,
         minWidth: 0,
     },

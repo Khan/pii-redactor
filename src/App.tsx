@@ -11,6 +11,7 @@ import {FileDropZone} from "./components/file-drop-zone";
 import {FilePickerButton} from "./components/file-picker-button";
 import {ParseStatus} from "./components/parse-status";
 import {downloadText} from "./file/download-text";
+import {useOccurrenceNavigation} from "./use-occurrence-navigation";
 import {useRedactionSession} from "./use-redaction-session";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
     const isDone = detection.status === "done";
     const isParsing = detection.status === "parsing";
     const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
+    const nav = useOccurrenceNavigation(session.segments, file);
 
     const status = session.fileError ? (
         <BodyText size="small" role="alert" style={styles.error}>
@@ -59,6 +61,9 @@ export default function App() {
                         loading={isParsing}
                         hoveredEntityId={hoveredEntityId}
                         onHoverEntity={setHoveredEntityId}
+                        current={nav.current}
+                        onSelectOccurrence={nav.select}
+                        excluded={session.excluded}
                     />
                 ) : (
                     <DocumentPage label="No document open" fill>
@@ -73,6 +78,9 @@ export default function App() {
                     onToggleExcluded={session.toggleExcluded}
                     hoveredEntityId={hoveredEntityId}
                     onHoverEntity={setHoveredEntityId}
+                    occurrenceCounts={nav.counts}
+                    current={nav.current}
+                    onGoToNext={nav.goToNext}
                 />
             </FileDropZone>
         </View>

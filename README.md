@@ -5,6 +5,8 @@ it in place, and downloads a redacted copy. Detection runs entirely in the
 browser with the [`@newmean-ai/pii`](https://github.com/newmean-ai/pii) large
 model; the document never leaves the machine.
 
+**Use it at https://khan.github.io/pii-redactor/**
+
 - Drop or pick a file: text (`.txt`, `.md`), tables (`.csv`, `.tsv`), subtitles
   (`.vtt`, `.srt`), JSON (`.json`, `.jsonl`), HTML (`.html`, `.htm`), email
   (`.eml`) or rich text (`.rtf`). See [File formats](#file-formats).
