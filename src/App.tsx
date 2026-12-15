@@ -48,12 +48,11 @@ export default function App() {
                     if (!file) {
                         return;
                     }
-                    const redactedName = `${file.baseName}.redacted${file.extension}`;
-                    downloadText(redactedName, session.getRedactedText());
                     downloadText(
-                        file.baseName + KEY_MAP_SUFFIX,
-                        session.getKeyMap(redactedName),
+                        `${file.baseName}.redacted${file.extension}`,
+                        session.getRedactedText(),
                     );
+                    downloadText(file.baseName + KEY_MAP_SUFFIX, session.getKeyMap());
                 }}
             />
             <FileDropZone onFile={session.openFile}>

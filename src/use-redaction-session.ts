@@ -134,7 +134,7 @@ export function useRedactionSession() {
     );
 
     const getKeyMap = useCallback(
-        (redactedFileName: string) => buildKeyMap(redactedFileName, entities, excluded),
+        () => buildKeyMap(entities, excluded),
         [entities, excluded],
     );
 

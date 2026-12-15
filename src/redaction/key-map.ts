@@ -1,42 +1,38 @@
 import {labelDisplayName, labelOrder} from "../pii/labels";
 import type {Entity} from "./types";
 
-/** Suffix of the key map saved next to a redacted file. */
-export const KEY_MAP_SUFFIX = ".⚠️CAUTION-PII.map.md";
+/**
+ * Suffix of the key map saved next to a redacted file. A CSV has nowhere to
+ * put a warning without breaking the table, so the name carries it.
+ */
+export const KEY_MAP_SUFFIX = ".⚠️CAUTION-PII.map.csv";
 
-/** Makes a value safe inside a Markdown table cell. */
-function cell(value: string): string {
-    return value
-        .replace(/\\/g, "\\\\")
-        .replace(/\|/g, "\\|")
-        .replace(/\r?\n|\r/g, "<br>");
+/** Byte order mark, so Excel reads the file as UTF-8 and keeps accented names intact. */
+const BOM = "﻿";
+
+/** Quotes a CSV field when it holds a comma, quote or line break (RFC 4180). */
+function field(value: string | number): string {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 /**
- * A Markdown table mapping each tag in the redacted file back to the value
- * it replaced. It holds the PII itself, so it says so at the top.
+ * A CSV mapping each tag in the redacted file back to the value it replaced.
+ * It holds the PII itself; its file name says so.
  */
 export function buildKeyMap(
-    redactedFileName: string,
     entities: ReadonlyArray<Entity>,
     excluded: ReadonlySet<string>,
 ): string {
     const rows = entities
         .filter((entity) => !excluded.has(entity.id))
-        .sort((a, b) => labelOrder(a.label) - labelOrder(b.label) || a.tag.localeCompare(b.tag));
-    return [
-        `# Redaction key for ${cell(redactedFileName)}`,
-        "",
-        "> **Caution: this file contains the personal information that was redacted.**",
-        "> Anyone with it can undo the redaction. Don't share it along with the",
-        "> redacted file; store it securely or delete it when you no longer need it.",
-        "",
-        "| Key | Original value | Type | Occurrences |",
-        "| --- | --- | --- | ---: |",
-        ...rows.map(
-            (entity) =>
-                `| \`${entity.tag}\` | ${cell(entity.value)} | ${cell(labelDisplayName(entity.label))} | ${entity.count} |`,
-        ),
-        "",
-    ].join("\n");
+        .sort((a, b) => labelOrder(a.label) - labelOrder(b.label) || a.tag.localeCompare(b.tag))
+        .map((entity) => [entity.tag, entity.value, labelDisplayName(entity.label), entity.count]);
+    return (
+        BOM +
+        [["Key", "Original value", "Type", "Occurrences"], ...rows]
+            .map((row) => row.map(field).join(","))
+            .join("\r\n") +
+        "\r\n"
+    );
 }

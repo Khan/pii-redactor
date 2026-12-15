@@ -47,9 +47,11 @@ export function EntityRow({
                 type="button"
                 className={css(
                     styles.trigger,
-                    (highlighted || isCurrent) && styles.highlighted,
+                    highlighted && styles.highlighted,
+                    isCurrent && styles.current,
                 )}
                 disabled={occurrences === 0}
+                aria-current={isCurrent || undefined}
                 aria-label={[
                     entity.value,
                     excluded ? "not redacted" : entity.tag,
@@ -62,8 +64,14 @@ export function EntityRow({
                     .join(", ")}
                 onMouseEnter={() => onHover(entity.id)}
                 onMouseLeave={() => onHover(null)}
+                // Keyboard focus highlights the value in the document too.
+                onFocus={() => onHover(entity.id)}
+                onBlur={() => onHover(null)}
                 onClick={() => onGoToNext(entity.id)}
             >
+                {/* Selected: a bar along the start edge, so the state doesn't
+                    rely on color alone. */}
+                {isCurrent && <span aria-hidden className={css(styles.currentBar)} />}
                 <View tag="span" style={styles.text}>
                     <BodyText
                         tag="span"
@@ -110,8 +118,19 @@ const styles = StyleSheet.create({
         gap: sizing.size_040,
     },
     /** The button around the value, tag line and badge. Its padding bleeds
-     *  past the panel's text edge so the highlight has room. */
+     *  past the panel's text edge so the highlight has room.
+     *
+     *  States, after WB's secondary buttons, each visible without color:
+     *  - hover (here or on a tag in the document) and keyboard focus: light
+     *    fill and a 1px border
+     *  - press: a 2px darker border
+     *  - selected (the current occurrence): fill, border and a bar at the
+     *    start edge; `aria-current` for assistive technology
+     *  - focus: WB's focus ring (outside, so it never hides the others)
+     *  Borders are inset shadows, so states never shift the layout; in
+     *  forced colors (Windows high contrast) they switch to outlines. */
     trigger: {
+        position: "relative",
         flex: 1,
         minWidth: 0,
         display: "flex",
@@ -127,16 +146,52 @@ const styles = StyleSheet.create({
         color: "inherit",
         textAlign: "start",
         cursor: "pointer",
+        ":active": {
+            backgroundColor: semanticColor.action.secondary.progressive.press.background,
+            boxShadow: `inset 0 0 0 ${border.width.medium} ${semanticColor.core.border.instructive.strong}`,
+        },
         ":focus-visible": {
-            outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
-            outlineOffset: border.width.none,
+            outline: `${border.width.medium} solid ${semanticColor.focus.outer}`,
+            outlineOffset: border.width.thin,
         },
         ":disabled": {
             cursor: "default",
         },
+        "@media (forced-colors: active)": {
+            ":active": {
+                outline: `${border.width.medium} solid Highlight`,
+                outlineOffset: `calc(-1 * ${border.width.medium})`,
+            },
+        },
     },
     highlighted: {
+        backgroundColor: semanticColor.action.secondary.progressive.hover.background,
+        boxShadow: `inset 0 0 0 ${border.width.thin} ${semanticColor.action.secondary.progressive.hover.border}`,
+        "@media (forced-colors: active)": {
+            outline: `${border.width.thin} solid Highlight`,
+            outlineOffset: `calc(-1 * ${border.width.thin})`,
+        },
+    },
+    current: {
         backgroundColor: semanticColor.core.background.instructive.subtle,
+        boxShadow: `inset 0 0 0 ${border.width.thin} ${semanticColor.core.border.instructive.default}`,
+        "@media (forced-colors: active)": {
+            outline: `${border.width.thin} solid Highlight`,
+            outlineOffset: `calc(-1 * ${border.width.thin})`,
+        },
+    },
+    currentBar: {
+        position: "absolute",
+        insetBlock: sizing.size_060,
+        // In the padding before the text, so selecting shifts nothing.
+        insetInlineStart: border.width.medium,
+        width: sizing.size_040,
+        borderRadius: border.radius.radius_full,
+        backgroundColor: semanticColor.core.border.instructive.strong,
+        "@media (forced-colors: active)": {
+            forcedColorAdjust: "none",
+            backgroundColor: "Highlight",
+        },
     },
     text: {
         display: "flex",
