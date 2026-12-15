@@ -2,18 +2,30 @@ import {useCallback, useMemo, useState} from "react";
 import {isAcceptedFile, readFile, ACCEPTED_EXTENSIONS, type LoadedFile} from "./file/read-file";
 import {usePiiDetection} from "./pii/use-pii-detection";
 import {applyRedaction} from "./redaction/apply-redaction";
+import {buildKeyMap} from "./redaction/key-map";
 import {clipDetections} from "./formats/formats";
 import {buildEntities} from "./redaction/build-entities";
+import {
+    countOccurrences,
+    customDetections,
+    findAllCustom,
+    mergeDetections,
+} from "./redaction/custom";
+import type {Detection} from "./redaction/types";
+import type {Range} from "./formats/ranges";
 import {segmentText} from "./redaction/segment-text";
 
 /**
  * State for one document: the loaded file, detection status, the entities
- * found and which ones the user chose not to redact.
+ * found, the values the user redacted by hand and which ones the user chose
+ * not to redact.
  */
 export function useRedactionSession() {
     const [file, setFile] = useState<LoadedFile | null>(null);
     const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
     const [fileError, setFileError] = useState<string | null>(null);
+    /** Values the user selected and redacted ("Custom" in the panel). */
+    const [custom, setCustom] = useState<ReadonlyArray<Detection>>([]);
     const {state: detection, detect} = usePiiDetection();
 
     const openFile = useCallback(
@@ -26,6 +38,7 @@ export function useRedactionSession() {
             setFileError(null);
             setFile(loaded);
             setExcluded(new Set());
+            setCustom([]);
             detect(loaded.scanText, loaded.format.table ? "table" : "text");
         },
         [detect],
@@ -46,15 +59,60 @@ export function useRedactionSession() {
             file && detection.status === "done"
                 ? buildEntities(
                       file.text,
-                      clipDetections(
-                          file.text,
-                          detection.detections,
-                          file.protectedRanges,
-                          file.atoms,
+                      mergeDetections(
+                          clipDetections(
+                              file.text,
+                              detection.detections,
+                              file.protectedRanges,
+                              file.atoms,
+                          ),
+                          custom,
                       ),
                   )
                 : {entities: [], spans: []},
-        [file, detection],
+        [file, detection, custom],
+    );
+
+    /** Where values are redacted now (not those set to "Don't redact"). */
+    const redacted = useMemo(
+        () => spans.filter((span) => !excluded.has(span.entityId)),
+        [spans, excluded],
+    );
+
+    /** Redacts exactly the selected range. */
+    const redactRange = useCallback(
+        (range: Range) => {
+            if (file) {
+                const added = customDetections(file.text, range, file.protectedRanges, file.atoms);
+                setCustom((prev) => [...prev, ...added]);
+            }
+        },
+        [file],
+    );
+
+    /** Redacts every occurrence of `value` not yet redacted, ignoring case. */
+    const redactAll = useCallback(
+        (value: string) => {
+            if (file) {
+                const added = findAllCustom(
+                    file.text,
+                    value,
+                    file.protectedRanges,
+                    file.atoms,
+                    redacted,
+                );
+                setCustom((prev) => [...prev, ...added]);
+            }
+        },
+        [file, redacted],
+    );
+
+    const countAll = useCallback(
+        (value: string) =>
+            file
+                ? countOccurrences(file.text, value, file.protectedRanges, file.atoms, redacted)
+                : 0,
+        [file, redacted],
     );
 
     const entitiesById = useMemo(
@@ -75,6 +133,11 @@ export function useRedactionSession() {
         [file, spans, entities, excluded],
     );
 
+    const getKeyMap = useCallback(
+        (redactedFileName: string) => buildKeyMap(redactedFileName, entities, excluded),
+        [entities, excluded],
+    );
+
     return {
         file,
         fileError,
@@ -86,5 +149,9 @@ export function useRedactionSession() {
         openFile,
         toggleExcluded,
         getRedactedText,
+        getKeyMap,
+        redactRange,
+        redactAll,
+        countAll,
     };
 }

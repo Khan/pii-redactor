@@ -11,6 +11,7 @@ import {FileDropZone} from "./components/file-drop-zone";
 import {FilePickerButton} from "./components/file-picker-button";
 import {ParseStatus} from "./components/parse-status";
 import {downloadText} from "./file/download-text";
+import {KEY_MAP_SUFFIX} from "./redaction/key-map";
 import {useOccurrenceNavigation} from "./use-occurrence-navigation";
 import {useRedactionSession} from "./use-redaction-session";
 
@@ -43,13 +44,17 @@ export default function App() {
                     )
                 }
                 canDownload={!!file && isDone}
-                onDownload={() =>
-                    file &&
+                onDownload={() => {
+                    if (!file) {
+                        return;
+                    }
+                    const redactedName = `${file.baseName}.redacted${file.extension}`;
+                    downloadText(redactedName, session.getRedactedText());
                     downloadText(
-                        `${file.baseName}.redacted${file.extension}`,
-                        session.getRedactedText(),
-                    )
-                }
+                        file.baseName + KEY_MAP_SUFFIX,
+                        session.getKeyMap(redactedName),
+                    );
+                }}
             />
             <FileDropZone onFile={session.openFile}>
                 {file ? (
@@ -64,6 +69,10 @@ export default function App() {
                         current={nav.current}
                         onSelectOccurrence={nav.select}
                         excluded={session.excluded}
+                        text={file.text}
+                        countAll={session.countAll}
+                        onRedactRange={session.redactRange}
+                        onRedactAll={session.redactAll}
                     />
                 ) : (
                     <DocumentPage label="No document open" fill>

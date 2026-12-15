@@ -17,6 +17,8 @@ export const LABELS: ReadonlyArray<{label: string; displayName: string}> = [
     {label: "URL_L2", displayName: "Profile URL"},
     {label: "ORG", displayName: "Organization"},
     {label: "SECRET", displayName: "Secret"},
+    // Not from the model: values the user redacted by selecting text.
+    {label: "CUSTOM", displayName: "Custom"},
 ];
 
 const byLabel = new Map(LABELS.map((l, i) => [l.label, {...l, order: i}]));

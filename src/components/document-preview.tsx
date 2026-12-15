@@ -9,13 +9,16 @@ import {
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "../styles/style-sheet";
 import type {Entity, Segment} from "../redaction/types";
-import {useEffect, type ReactNode} from "react";
+import {useCallback, useEffect, useRef, type ReactNode, type RefObject} from "react";
+import type {Range} from "../formats/ranges";
 import {
     CURRENT_OCCURRENCE_ID,
     scrollToId,
     type NavigationRequest,
 } from "../use-occurrence-navigation";
 import {RedactedSpan} from "./redacted-span";
+import {pieceProps} from "./selection-offsets";
+import {SelectionMenu} from "./selection-menu";
 import {shimmerStyles} from "./shimmer";
 
 const StyledSpan = addStyle("span");
@@ -40,6 +43,12 @@ type Props = {
     onSelectOccurrence: (entityId: string, occurrence: number) => void;
     /** Entities set to "Don't redact": shown with their real text. */
     excluded: ReadonlySet<string>;
+    /** The document's text, which the segments split up. */
+    text: string;
+    /** How many places "Redact all" would redact for a selected value. */
+    countAll: (value: string) => number;
+    onRedactRange: (range: Range) => void;
+    onRedactAll: (value: string) => void;
 };
 
 /** The scrolling area and the page card that documents are shown on. */
@@ -47,9 +56,12 @@ export function DocumentPage({
     label,
     loading,
     fill,
+    pageRef,
     children,
 }: {
     label: string;
+    /** The page element, which is positioned: overlays can sit inside it. */
+    pageRef?: RefObject<HTMLElement | null>;
     /** Detection is running: the page shimmers. */
     loading?: boolean;
     /** Stretch the page to the available height (never shorter than its
@@ -61,6 +73,7 @@ export function DocumentPage({
         <View style={styles.scroller}>
             <View
                 tag="article"
+                ref={pageRef}
                 aria-label={label}
                 aria-busy={loading}
                 style={[styles.page, fill && styles.fill]}
@@ -84,7 +97,34 @@ export function DocumentPreview({
     current,
     onSelectOccurrence,
     excluded,
+    text,
+    countAll,
+    onRedactRange,
+    onRedactAll,
 }: Props) {
+    const pageRef = useRef<HTMLElement>(null);
+    const textRef = useRef<HTMLElement>(null);
+    // A selection that is all inside one redacted value has nothing to add.
+    const canRedact = useCallback(
+        (range: Range) => {
+            let start = 0;
+            for (const segment of segments) {
+                const end = start + segment.text.length;
+                if (
+                    segment.kind === "entity" &&
+                    !excluded.has(segment.entityId) &&
+                    start <= range.start &&
+                    range.end <= end
+                ) {
+                    return false;
+                }
+                start = end;
+            }
+            return true;
+        },
+        [segments, excluded],
+    );
+
     useEffect(() => {
         if (current?.scrollTarget === "document") {
             scrollToId(CURRENT_OCCURRENCE_ID, "center");
@@ -92,13 +132,20 @@ export function DocumentPreview({
     }, [current]);
 
     const seen = new Map<string, number>();
+    const starts: number[] = [];
+    segments.reduce((at, segment) => {
+        starts.push(at);
+        return at + segment.text.length;
+    }, 0);
     return (
-        <DocumentPage label="Document preview" loading={loading}>
+        <DocumentPage label="Document preview" loading={loading} pageRef={pageRef}>
             <Heading size="xlarge" tag="h2" style={styles.title}>
                 {title}
             </Heading>
-            <View style={[styles.text, monospace && styles.monospace]}>
+            <View ref={textRef} style={[styles.text, monospace && styles.monospace]}>
                 {segments.map((segment, i) => {
+                    const start = starts[i];
+                    const end = start + segment.text.length;
                     const entity =
                         segment.kind === "entity"
                             ? entitiesById.get(segment.entityId)
@@ -107,19 +154,24 @@ export function DocumentPreview({
                         return segment.text.length > COLLAPSE_AFTER ? (
                             <StyledSpan
                                 key={i}
+                                {...pieceProps(start, end)}
                                 style={[styles.protected, styles.collapsed]}
                                 title="Encoded data (such as an attachment) or formatting. It can't be read as text, so it isn't scanned or redacted."
                             >
                                 {`⋯ ${segment.text.length.toLocaleString()} characters of encoded data, not scanned or redacted ⋯`}
                             </StyledSpan>
                         ) : (
-                            <StyledSpan key={i} style={styles.protected}>
+                            <StyledSpan key={i} {...pieceProps(start)} style={styles.protected}>
                                 {segment.text}
                             </StyledSpan>
                         );
                     }
                     if (!entity) {
-                        return <span key={i}>{segment.text}</span>;
+                        return (
+                            <span key={i} {...pieceProps(start)}>
+                                {segment.text}
+                            </span>
+                        );
                     }
                     const occurrence = seen.get(entity.id) ?? 0;
                     seen.set(entity.id, occurrence + 1);
@@ -138,10 +190,22 @@ export function DocumentPreview({
                             }
                             onSelect={onSelectOccurrence}
                             excluded={excluded.has(entity.id)}
+                            start={start}
                         />
                     );
                 })}
             </View>
+            {!loading && (
+                <SelectionMenu
+                    textRef={textRef}
+                    pageRef={pageRef}
+                    text={text}
+                    canRedact={canRedact}
+                    countAll={countAll}
+                    onRedactRange={onRedactRange}
+                    onRedactAll={onRedactAll}
+                />
+            )}
         </DocumentPage>
     );
 }

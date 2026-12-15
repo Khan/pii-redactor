@@ -11,6 +11,7 @@ import mapPinIcon from "@phosphor-icons/core/bold/map-pin-bold.svg";
 import phoneIcon from "@phosphor-icons/core/bold/phone-bold.svg";
 import userIcon from "@phosphor-icons/core/bold/user-bold.svg";
 import usersIcon from "@phosphor-icons/core/bold/users-bold.svg";
+import cursorTextIcon from "@phosphor-icons/core/bold/cursor-text-bold.svg";
 
 const ICONS: Record<string, string> = {
     PERSON: userIcon,
@@ -26,6 +27,7 @@ const ICONS: Record<string, string> = {
     URL_L2: linkSimpleIcon,
     ORG: buildingsIcon,
     SECRET: keyIcon,
+    CUSTOM: cursorTextIcon,
 };
 
 /** Phosphor icon for a label, shown in preview tags; unknown labels get none. */

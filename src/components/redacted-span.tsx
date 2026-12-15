@@ -4,6 +4,7 @@ import {border, font, semanticColor, sizing} from "@khanacademy/wonder-blocks-to
 import Tooltip from "@khanacademy/wonder-blocks-tooltip";
 import {memo} from "react";
 import {labelIcon} from "../pii/label-icons";
+import {pieceProps} from "./selection-offsets";
 import {CURRENT_OCCURRENCE_ID} from "../use-occurrence-navigation";
 import {StyleSheet} from "../styles/style-sheet";
 
@@ -29,6 +30,8 @@ type Props = {
     /** Set to "Don't redact": shows the real text on a light bubble, so it
      *  stays findable and can be redacted again. */
     excluded: boolean;
+    /** Where the value sits in the document, for mapping text selections. */
+    start: number;
 };
 
 /**
@@ -47,6 +50,7 @@ export const RedactedSpan = memo(function RedactedSpan({
     current,
     onSelect,
     excluded,
+    start,
 }: Props) {
     const icon = labelIcon(label);
     const tagText = tag.replace(/^\[|\]$/g, "");
@@ -57,6 +61,7 @@ export const RedactedSpan = memo(function RedactedSpan({
             variant="strong"
         >
             <StyledSpan
+                {...pieceProps(start, start + original.length)}
                 id={current ? CURRENT_OCCURRENCE_ID : undefined}
                 role="button"
                 tabIndex={0}
