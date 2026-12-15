@@ -55,6 +55,11 @@ export function EntityPanel({
     onGoToNext,
 }: Props) {
     const groups = useMemo(() => groupByLabel(entities), [entities]);
+    const currentEntity = current && entities.find((e) => e.id === current.entityId);
+    // Read out where stepping (or clicking a tag) went, e.g. "Priya, 2 of 3".
+    const announcement = currentEntity
+        ? `${currentEntity.value}, ${current.index + 1} of ${occurrenceCounts.get(currentEntity.id) ?? 1}`
+        : "";
 
     useEffect(() => {
         if (current?.scrollTarget === "panel") {
@@ -67,6 +72,9 @@ export function EntityPanel({
             <Heading size="medium" tag="h2">
                 Detected PII
             </Heading>
+            <View role="status" style={styles.visuallyHidden}>
+                {announcement}
+            </View>
             {noDocument ? (
                 <BodyText style={styles.empty}>
                     PII found in your document will be listed here.
@@ -153,6 +161,17 @@ const styles = StyleSheet.create({
         width: sizing.size_960,
         height: sizing.size_100,
         borderRadius: border.radius.radius_040,
+    },
+    visuallyHidden: {
+        position: "absolute",
+        width: 1,
+        height: 1,
+        margin: -1,
+        padding: 0,
+        overflow: "hidden",
+        clip: "rect(0 0 0 0)",
+        whiteSpace: "nowrap",
+        border: 0,
     },
     empty: {
         marginBlockStart: sizing.size_160,

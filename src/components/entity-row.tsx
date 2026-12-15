@@ -1,11 +1,12 @@
 import {NeutralBadge} from "@khanacademy/wonder-blocks-badge";
+import {DetailCell} from "@khanacademy/wonder-blocks-cell";
 import {View} from "@khanacademy/wonder-blocks-core";
 import {ActionItem, ActionMenu} from "@khanacademy/wonder-blocks-dropdown";
 import IconButton from "@khanacademy/wonder-blocks-icon-button";
-import {border, font, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
+import {font, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 import dotsThreeIcon from "@phosphor-icons/core/bold/dots-three-bold.svg";
-import {StyleSheet, css} from "../styles/style-sheet";
+import {StyleSheet} from "../styles/style-sheet";
 import type {Entity} from "../redaction/types";
 import {CURRENT_ROW_ID} from "../use-occurrence-navigation";
 
@@ -39,56 +40,64 @@ export function EntityRow({
     const position = isCurrent ? `${currentIndex + 1} of ${occurrences}` : null;
     return (
         <View tag="li" id={isCurrent ? CURRENT_ROW_ID : undefined} style={styles.row}>
-            {/* The value, its tag line and the count badge are one button: it
-                highlights the row and the document on hover, and steps
-                through the value's tags in the document. The actions menu
-                sits outside it. */}
-            <button
-                type="button"
-                className={css(
-                    styles.trigger,
-                    highlighted && styles.highlighted,
-                    isCurrent && styles.current,
-                )}
-                disabled={occurrences === 0}
-                aria-current={isCurrent || undefined}
-                aria-label={[
-                    entity.value,
-                    excluded ? "not redacted" : entity.tag,
-                    position && `showing ${position}`,
-                    occurrences > 1
-                        ? `show the next of ${occurrences} occurrences in the document`
-                        : "show in the document",
-                ]
-                    .filter(Boolean)
-                    .join(", ")}
+            {/* The cell (value, tag line and count badge) is one button: it
+                steps through the value's tags in the document, and hovering
+                or focusing it highlights them. DetailCell has no hover or
+                focus props, so this wrapper listens (both events reach it).
+                The actions menu sits outside: no button inside a button. */}
+            <View
+                style={styles.cellWrapper}
                 onMouseEnter={() => onHover(entity.id)}
                 onMouseLeave={() => onHover(null)}
-                // Keyboard focus highlights the value in the document too.
                 onFocus={() => onHover(entity.id)}
                 onBlur={() => onHover(null)}
-                onClick={() => onGoToNext(entity.id)}
             >
-                {/* Selected: a bar along the start edge, so the state doesn't
-                    rely on color alone. */}
-                {isCurrent && <span aria-hidden className={css(styles.currentBar)} />}
-                <View tag="span" style={styles.text}>
-                    <BodyText
-                        tag="span"
-                        size="small"
-                        weight="semi"
-                        style={[styles.value, excluded && styles.excluded]}
-                    >
-                        {entity.value}
-                    </BodyText>
-                    <BodyText tag="span" size="xsmall" style={styles.tag}>
-                        {excluded ? "Not redacted" : entity.tag}
-                    </BodyText>
-                </View>
-                {occurrences > 1 && (
-                    <NeutralBadge tag="span" label={position ?? String(occurrences)} />
-                )}
-            </button>
+                <DetailCell
+                    title={
+                        <BodyText
+                            tag="span"
+                            size="small"
+                            weight="semi"
+                            style={[styles.value, excluded && styles.excluded]}
+                        >
+                            {entity.value}
+                        </BodyText>
+                    }
+                    subtitle2={
+                        <BodyText tag="span" size="xsmall" style={styles.tag}>
+                            {excluded ? "Not redacted" : entity.tag}
+                        </BodyText>
+                    }
+                    rightAccessory={
+                        occurrences > 1 ? (
+                            <NeutralBadge tag="span" label={position ?? String(occurrences)} />
+                        ) : undefined
+                    }
+                    horizontalRule="none"
+                    active={isCurrent}
+                    disabled={occurrences === 0}
+                    onClick={() => onGoToNext(entity.id)}
+                    aria-label={[
+                        entity.value,
+                        excluded ? "not redacted" : entity.tag,
+                        position && `showing ${position}`,
+                        occurrences > 1
+                            ? `show the next of ${occurrences} occurrences in the document`
+                            : "show in the document",
+                    ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    styles={{
+                        root: [
+                            styles.cell,
+                            occurrences > 0 && styles.pressable,
+                            // Hovering this value's tags in the document
+                            // shows the cell's own hover look.
+                            highlighted && !isCurrent && styles.highlighted,
+                        ],
+                    }}
+                />
+            </View>
             <ActionMenu
                 menuText="Actions"
                 alignment="right"
@@ -117,87 +126,22 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: sizing.size_040,
     },
-    /** The button around the value, tag line and badge. Its padding bleeds
-     *  past the panel's text edge so the highlight has room.
-     *
-     *  States, after WB's secondary buttons, each visible without color:
-     *  - hover (here or on a tag in the document) and keyboard focus: light
-     *    fill and a 1px border
-     *  - press: a 2px darker border
-     *  - selected (the current occurrence): fill, border and a bar at the
-     *    start edge; `aria-current` for assistive technology
-     *  - focus: WB's focus ring (outside, so it never hides the others)
-     *  Borders are inset shadows, so states never shift the layout; in
-     *  forced colors (Windows high contrast) they switch to outlines. */
-    trigger: {
-        position: "relative",
+    cellWrapper: {
         flex: 1,
         minWidth: 0,
-        display: "flex",
-        alignItems: "center",
-        gap: sizing.size_080,
+        // Bleed past the panel's text edge so the cell's fill has room.
+        marginInlineStart: `calc(-1 * ${sizing.size_080})`,
+    },
+    cell: {
         paddingBlock: sizing.size_080,
         paddingInline: sizing.size_080,
-        marginInlineStart: `calc(-1 * ${sizing.size_080})`,
-        border: "none",
-        borderRadius: border.radius.radius_080,
-        background: "none",
-        font: "inherit",
-        color: "inherit",
-        textAlign: "start",
+    },
+    pressable: {
+        // Selected cells step to the next tag too, so keep the pointer.
         cursor: "pointer",
-        ":active": {
-            backgroundColor: semanticColor.action.secondary.progressive.press.background,
-            boxShadow: `inset 0 0 0 ${border.width.medium} ${semanticColor.core.border.instructive.strong}`,
-        },
-        ":focus-visible": {
-            outline: `${border.width.medium} solid ${semanticColor.focus.outer}`,
-            outlineOffset: border.width.thin,
-        },
-        ":disabled": {
-            cursor: "default",
-        },
-        "@media (forced-colors: active)": {
-            ":active": {
-                outline: `${border.width.medium} solid Highlight`,
-                outlineOffset: `calc(-1 * ${border.width.medium})`,
-            },
-        },
     },
     highlighted: {
-        backgroundColor: semanticColor.action.secondary.progressive.hover.background,
-        boxShadow: `inset 0 0 0 ${border.width.thin} ${semanticColor.action.secondary.progressive.hover.border}`,
-        "@media (forced-colors: active)": {
-            outline: `${border.width.thin} solid Highlight`,
-            outlineOffset: `calc(-1 * ${border.width.thin})`,
-        },
-    },
-    current: {
         backgroundColor: semanticColor.core.background.instructive.subtle,
-        boxShadow: `inset 0 0 0 ${border.width.thin} ${semanticColor.core.border.instructive.default}`,
-        "@media (forced-colors: active)": {
-            outline: `${border.width.thin} solid Highlight`,
-            outlineOffset: `calc(-1 * ${border.width.thin})`,
-        },
-    },
-    currentBar: {
-        position: "absolute",
-        insetBlock: sizing.size_060,
-        // In the padding before the text, so selecting shifts nothing.
-        insetInlineStart: border.width.medium,
-        width: sizing.size_040,
-        borderRadius: border.radius.radius_full,
-        backgroundColor: semanticColor.core.border.instructive.strong,
-        "@media (forced-colors: active)": {
-            forcedColorAdjust: "none",
-            backgroundColor: "Highlight",
-        },
-    },
-    text: {
-        display: "flex",
-        flexDirection: "column",
-        flex: 1,
-        minWidth: 0,
     },
     value: {
         overflowWrap: "anywhere",

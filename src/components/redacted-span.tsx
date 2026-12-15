@@ -74,6 +74,9 @@ export const RedactedSpan = memo(function RedactedSpan({
                 ]}
                 onMouseEnter={() => onHover(entityId)}
                 onMouseLeave={() => onHover(null)}
+                // Keyboard focus highlights every occurrence and the row too.
+                onFocus={() => onHover(entityId)}
+                onBlur={() => onHover(null)}
                 onClick={() => onSelect(entityId, occurrence)}
                 onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
@@ -105,9 +108,17 @@ const styles = StyleSheet.create({
         // Keep the icon with the tag, e.g. in narrow table cells.
         whiteSpace: "nowrap",
         cursor: "pointer",
+        ":active": {
+            backgroundColor: semanticColor.core.background.instructive.strong,
+            color: semanticColor.core.foreground.knockout.default,
+        },
         ":focus-visible": {
-            outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
+            outline: `${border.width.medium} solid ${semanticColor.focus.outer}`,
             outlineOffset: border.width.medium,
+        },
+        // Windows high contrast drops backgrounds: draw the box instead.
+        "@media (forced-colors: active)": {
+            border: `${border.width.thin} solid CanvasText`,
         },
     },
     excluded: {
@@ -118,22 +129,37 @@ const styles = StyleSheet.create({
         fontWeight: "inherit" as unknown as 400,
         // Real text, which may be long: wraps like the text around it.
         whiteSpace: "inherit",
+        ":active": {
+            backgroundColor: semanticColor.core.border.neutral.subtle,
+            color: semanticColor.core.foreground.neutral.strong,
+        },
     },
     /** Hovered or current while not redacted: a step darker, still gray and
      *  quiet. WB has no background token between these two grays, so this
      *  borrows the subtle border gray. */
     excludedActive: {
         backgroundColor: semanticColor.core.border.neutral.subtle,
+        "@media (forced-colors: active)": {
+            borderColor: "Highlight",
+        },
     },
     highlighted: {
         backgroundColor: semanticColor.core.background.instructive.default,
         color: semanticColor.core.foreground.knockout.default,
+        "@media (forced-colors: active)": {
+            borderColor: "Highlight",
+            outline: `${border.width.thin} solid Highlight`,
+        },
     },
     current: {
         backgroundColor: semanticColor.core.background.instructive.default,
         color: semanticColor.core.foreground.knockout.default,
         outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
         outlineOffset: border.width.medium,
+        "@media (forced-colors: active)": {
+            borderColor: "Highlight",
+            outline: `${border.width.medium} solid Highlight`,
+        },
     },
     icon: {
         display: "inline-block",
