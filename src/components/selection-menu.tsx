@@ -9,9 +9,9 @@ import {selectionToRange} from "./selection-offsets";
 
 type Props = {
     /** The element holding the document text (with offset attributes). */
-    textRef: RefObject<HTMLElement | null>;
+    textRef: RefObject<HTMLElement>;
     /** The positioned element the anchor is placed in. */
-    pageRef: RefObject<HTMLElement | null>;
+    pageRef: RefObject<HTMLElement>;
     /** The document's text. */
     text: string;
     /** Whether a range may be redacted, e.g. not already one redacted value. */
