@@ -102,6 +102,8 @@ const styles = StyleSheet.create({
         fontWeight: font.weight.bold as 700,
         boxDecorationBreak: "clone",
         WebkitBoxDecorationBreak: "clone",
+        // Keep the icon with the tag, e.g. in narrow table cells.
+        whiteSpace: "nowrap",
         cursor: "pointer",
         ":focus-visible": {
             outline: `${border.width.medium} solid ${semanticColor.core.border.instructive.default}`,
@@ -114,6 +116,8 @@ const styles = StyleSheet.create({
         // The real text, at its own size and weight, so it reads as content.
         fontSize: "inherit",
         fontWeight: "inherit" as unknown as 400,
+        // Real text, which may be long: wraps like the text around it.
+        whiteSpace: "inherit",
     },
     /** Hovered or current while not redacted: a step darker, still gray and
      *  quiet. WB has no background token between these two grays, so this

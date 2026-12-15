@@ -1,0 +1,29 @@
+student_name,student_id,guardian,guardian_phone,email,notes
+Jaylen Brooks,S-204418,Tamika Brooks,(319) 555-0187,jbrooks@lakeview.example.org,Needs extra time on unit tests per IEP.
+"Ramirez, Sofia",S-204431,Luis Ramirez,319-555-0122,sramirez@lakeview.example.org,"Moved from Waterloo in October; asked to sit near Ethan Cho."
+Ethan Cho,S-204457,Grace Cho,319.555.0164,echo@lakeview.example.org,
+Maddie Pruitt,S-204462,"Karen ""KJ"" Pruitt",(319) 555-0109,mpruitt@lakeview.example.org,"Great at helping peers.
+Mom prefers texts after 5pm."
+Owen Halvorsen,S-204475,Erik Halvorsen,319-555-0193,ohalvorsen@lakeview.example.org,Absent 11/12-11/14 (family trip to Duluth).
+Ava Lindgren,S-204481,Peter Lindgren,(319) 555-0131,alindgren@lakeview.example.org,Reads two grade levels above; wants harder challenge problems.
+"Nguyen, Bao",S-204486,Mai Nguyen,319-555-0148,bnguyen@lakeview.example.org,"Interpreter needed for conferences (Vietnamese); contact sister, Linh, at 319-555-0150."
+Caleb Whitaker,S-204490,Rachel Whitaker,319.555.0172,cwhitaker@lakeview.example.org,
+Isabella Moreno,S-204494,Ana Moreno,(319) 555-0115,imoreno@lakeview.example.org,Allergic to peanuts - nurse has EpiPen.
+Liam O'Connell,S-204499,Siobhan O'Connell,319-555-0183,loconnell@lakeview.example.org,Plays travel hockey; misses Fridays in January.
+Zoe Achterberg,S-204503,Mark Achterberg,319-555-0126,zachterberg@lakeview.example.org,"Strong at fractions, struggles with ""word problems"" in general."
+Mateo Silva,S-204507,Carla Silva,(319) 555-0158,msilva@lakeview.example.org,New this semester from Cedar Rapids.
+Harper Jensen,S-204512,"Jensen, Tom & Lisa",319-555-0141,hjensen@lakeview.example.org,Parents divorced; send copies of report cards to both addresses.
+Noah Abernathy,S-204516,Denise Abernathy,319.555.0137,nabernathy@lakeview.example.org,504 plan: preferential seating.
+Amara Okonkwo,S-204520,Chidi Okonkwo,319-555-0199,aokonkwo@lakeview.example.org,Math club captain; helping run the Feb 21 competition.
+Elijah Turner,S-204525,Monique Turner,(319) 555-0104,eturner@lakeview.example.org,"Logs in from his grandma's laptop; password reset twice this month."
+Chloe Brandt,S-204529,Heidi Brandt,319-555-0176,cbrandt@lakeview.example.org,
+Lucas Petrov,S-204533,Irina Petrov,319-555-0112,lpetrov@lakeview.example.org,Works with Mr. Dunleavy in resource room 3rd period.
+Mia Castellanos,S-204538,Rosa Castellanos,(319) 555-0169,mcastellanos@lakeview.example.org,"Lives at 1418 Prairie View Dr, rides bus 12."
+Henry Vo,S-204542,Thanh Vo,319-555-0153,hvo@lakeview.example.org,Prefers to be called Hank.
+Lily Sorensen,S-204546,Anders Sorensen,319.555.0185,lsorensen@lakeview.example.org,"Birthday 3/9/2012; class celebrating on Friday."
+Gabriel Ruiz,S-204551,Marisol Ruiz,319-555-0128,gruiz@lakeview.example.org,Reassessment scheduled with counselor Ms. Patel.
+Nora Kincaid,S-204555,James Kincaid,(319) 555-0191,nkincaid@lakeview.example.org,
+Samuel Adeyemi,S-204560,Folake Adeyemi,319-555-0145,sadeyemi@lakeview.example.org,"Dad's work email is f.adeyemi@prairieag.example.com, prefers that over phone."
+Ruby Hollister,S-204564,Megan Hollister,319-555-0167,rhollister@lakeview.example.org,"Quiet in class.
+Does well in small groups; pair with Ava Lindgren."
+,,,,,"NOTE: All data in this file is fully fabricated for testing the PII redactor. Any resemblance to real people or schools is coincidental."

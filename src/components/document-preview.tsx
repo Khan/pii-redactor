@@ -9,8 +9,9 @@ import {
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 import {StyleSheet} from "../styles/style-sheet";
 import type {Entity, Segment} from "../redaction/types";
-import {useCallback, useEffect, useRef, type ReactNode, type RefObject} from "react";
+import {useCallback, useEffect, useMemo, useRef, type ReactNode, type RefObject} from "react";
 import type {Range} from "../formats/ranges";
+import {parseTable} from "../formats/table";
 import {
     CURRENT_OCCURRENCE_ID,
     scrollToId,
@@ -19,6 +20,7 @@ import {
 import {RedactedSpan} from "./redacted-span";
 import {pieceProps} from "./selection-offsets";
 import {SelectionMenu} from "./selection-menu";
+import {TablePreview} from "./table-preview";
 import {shimmerStyles} from "./shimmer";
 
 const StyledSpan = addStyle("span");
@@ -49,6 +51,8 @@ type Props = {
     countAll: (value: string) => number;
     onRedactRange: (range: Range) => void;
     onRedactAll: (value: string) => void;
+    /** For delimited files (CSV, TSV): show the document as a table. */
+    delimiter?: string;
 };
 
 /** The scrolling area and the page card that documents are shown on. */
@@ -56,9 +60,12 @@ export function DocumentPage({
     label,
     loading,
     fill,
+    wide,
     pageRef,
     children,
 }: {
+    /** Use the full width between the margins (tables), not a page width. */
+    wide?: boolean;
     label: string;
     /** The page element, which is positioned: overlays can sit inside it. */
     pageRef?: RefObject<HTMLElement | null>;
@@ -76,7 +83,7 @@ export function DocumentPage({
                 ref={pageRef}
                 aria-label={label}
                 aria-busy={loading}
-                style={[styles.page, fill && styles.fill]}
+                style={[styles.page, fill && styles.fill, wide && styles.wide]}
             >
                 {loading && <View style={shimmerStyles.overlay} />}
                 {children}
@@ -101,7 +108,12 @@ export function DocumentPreview({
     countAll,
     onRedactRange,
     onRedactAll,
+    delimiter,
 }: Props) {
+    const table = useMemo(
+        () => (delimiter === undefined ? null : parseTable(text, delimiter)),
+        [text, delimiter],
+    );
     const pageRef = useRef<HTMLElement>(null);
     const textRef = useRef<HTMLElement>(null);
     // A selection that is all inside one redacted value has nothing to add.
@@ -131,70 +143,127 @@ export function DocumentPreview({
         }
     }, [current]);
 
-    const seen = new Map<string, number>();
+    // Where each segment starts in the document, and which occurrence of its
+    // entity it is (in document order, as the panel counts them).
     const starts: number[] = [];
+    const occurrences: number[] = [];
+    const seen = new Map<string, number>();
     segments.reduce((at, segment) => {
         starts.push(at);
+        if (segment.kind === "entity") {
+            const occurrence = seen.get(segment.entityId) ?? 0;
+            seen.set(segment.entityId, occurrence + 1);
+            occurrences.push(occurrence);
+        } else {
+            occurrences.push(-1);
+        }
         return at + segment.text.length;
     }, 0);
+
+    /** Segment `i`, or the part of it in [from, to) when given. */
+    const renderSegment = (i: number, from = starts[i], to = from + segments[i].text.length) => {
+        const segment = segments[i];
+        const start = starts[i];
+        const key = `${i}:${from}`;
+        const shown =
+            from === start && to === start + segment.text.length
+                ? segment.text
+                : segment.text.slice(from - start, to - start);
+        if (segment.kind === "protected") {
+            return shown.length > COLLAPSE_AFTER ? (
+                <StyledSpan
+                    key={key}
+                    {...pieceProps(from, to)}
+                    style={[styles.protected, styles.collapsed]}
+                    title="Encoded data (such as an attachment) or formatting. It can't be read as text, so it isn't scanned or redacted."
+                >
+                    {`⋯ ${shown.length.toLocaleString()} characters of encoded data, not scanned or redacted ⋯`}
+                </StyledSpan>
+            ) : (
+                <StyledSpan key={key} {...pieceProps(from)} style={styles.protected}>
+                    {shown}
+                </StyledSpan>
+            );
+        }
+        const entity = segment.kind === "entity" ? entitiesById.get(segment.entityId) : undefined;
+        if (!entity) {
+            return (
+                <span key={key} {...pieceProps(from)}>
+                    {shown}
+                </span>
+            );
+        }
+        const occurrence = occurrences[i];
+        return (
+            <RedactedSpan
+                key={key}
+                entityId={entity.id}
+                label={entity.label}
+                tag={entity.tag}
+                original={segment.text}
+                highlighted={entity.id === hoveredEntityId}
+                onHover={onHoverEntity}
+                occurrence={occurrence}
+                current={current?.entityId === entity.id && current.index === occurrence}
+                onSelect={onSelectOccurrence}
+                excluded={excluded.has(entity.id)}
+                start={start}
+            />
+        );
+    };
+
+    /** The segments (or parts of them) inside a table cell. */
+    const renderCell = (cell: Range) => {
+        const pieces = [];
+        // The last segment starting at or before the cell (binary search:
+        // big tables have many cells).
+        let lo = 0;
+        let hi = segments.length - 1;
+        while (lo < hi) {
+            const mid = (lo + hi + 1) >> 1;
+            if (starts[mid] <= cell.start) {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        for (let i = lo; i < segments.length; i++) {
+            const start = starts[i];
+            const end = start + segments[i].text.length;
+            if (end <= cell.start) {
+                continue;
+            }
+            if (start >= cell.end) {
+                break;
+            }
+            // Redactions never cross cell edges (delimiters are protected),
+            // so an entity is whole here; other text is cut to the cell.
+            pieces.push(
+                segments[i].kind === "entity"
+                    ? renderSegment(i)
+                    : renderSegment(i, Math.max(start, cell.start), Math.min(end, cell.end)),
+            );
+        }
+        return pieces;
+    };
+
     return (
-        <DocumentPage label="Document preview" loading={loading} pageRef={pageRef}>
+        <DocumentPage
+            label="Document preview"
+            loading={loading}
+            wide={!!table}
+            pageRef={pageRef}
+        >
             <Heading size="xlarge" tag="h2" style={styles.title}>
                 {title}
             </Heading>
-            <View ref={textRef} style={[styles.text, monospace && styles.monospace]}>
-                {segments.map((segment, i) => {
-                    const start = starts[i];
-                    const end = start + segment.text.length;
-                    const entity =
-                        segment.kind === "entity"
-                            ? entitiesById.get(segment.entityId)
-                            : undefined;
-                    if (segment.kind === "protected") {
-                        return segment.text.length > COLLAPSE_AFTER ? (
-                            <StyledSpan
-                                key={i}
-                                {...pieceProps(start, end)}
-                                style={[styles.protected, styles.collapsed]}
-                                title="Encoded data (such as an attachment) or formatting. It can't be read as text, so it isn't scanned or redacted."
-                            >
-                                {`⋯ ${segment.text.length.toLocaleString()} characters of encoded data, not scanned or redacted ⋯`}
-                            </StyledSpan>
-                        ) : (
-                            <StyledSpan key={i} {...pieceProps(start)} style={styles.protected}>
-                                {segment.text}
-                            </StyledSpan>
-                        );
-                    }
-                    if (!entity) {
-                        return (
-                            <span key={i} {...pieceProps(start)}>
-                                {segment.text}
-                            </span>
-                        );
-                    }
-                    const occurrence = seen.get(entity.id) ?? 0;
-                    seen.set(entity.id, occurrence + 1);
-                    return (
-                        <RedactedSpan
-                            key={i}
-                            entityId={entity.id}
-                            label={entity.label}
-                            tag={entity.tag}
-                            original={segment.text}
-                            highlighted={entity.id === hoveredEntityId}
-                            onHover={onHoverEntity}
-                            occurrence={occurrence}
-                            current={
-                                current?.entityId === entity.id && current.index === occurrence
-                            }
-                            onSelect={onSelectOccurrence}
-                            excluded={excluded.has(entity.id)}
-                            start={start}
-                        />
-                    );
-                })}
-            </View>
+            {table ? (
+                <TablePreview title={title} rows={table} textRef={textRef} renderCell={renderCell} />
+            ) : (
+                <View ref={textRef} style={[styles.text, monospace && styles.monospace]}>
+                    {segments.map((_, i) => renderSegment(i))}
+                </View>
+            )}
             {!loading && (
                 <SelectionMenu
                     textRef={textRef}
@@ -237,6 +306,10 @@ const styles = StyleSheet.create({
         borderRadius: border.radius.radius_080,
         boxShadow: boxShadow.low,
         position: "relative",
+    },
+    wide: {
+        // The scroller's padding still gives the margins at each breakpoint.
+        maxWidth: "none",
     },
     fill: {
         // The scroller's padding gives equal space above and below.

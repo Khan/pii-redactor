@@ -5,11 +5,13 @@ import {jsonMarks} from "./json";
 import {firstRangeEndingAfter, mergeRanges, subtractRanges, type Marks, type Range} from "./ranges";
 import {rtfMarks} from "./rtf";
 import {subtitleMarks} from "./subtitles";
+import {tableMarks} from "./table";
 
 export type Format = {
     extensions: ReadonlyArray<string>;
-    /** Run the library's table mode, which keeps delimiters and quotes intact. */
-    table?: boolean;
+    /** A delimited table: run the library's table mode (which keeps
+     *  delimiters and quotes intact) and show the preview as a table. */
+    table?: {delimiter: string};
     /** Show the preview in a monospace font. */
     monospace?: boolean;
     /** Marks the parts of the document that are not human text. */
@@ -18,7 +20,8 @@ export type Format = {
 
 export const FORMATS: ReadonlyArray<Format> = [
     {extensions: [".txt", ".md"]},
-    {extensions: [".csv", ".tsv"], table: true, monospace: true},
+    {extensions: [".csv"], table: {delimiter: ","}, marks: tableMarks(",")},
+    {extensions: [".tsv"], table: {delimiter: "\t"}, marks: tableMarks("\t")},
     {extensions: [".vtt", ".srt"], marks: subtitleMarks},
     {extensions: [".json", ".jsonl"], monospace: true, marks: jsonMarks},
     {extensions: [".html", ".htm"], monospace: true, marks: (text) => htmlMarks(text)},

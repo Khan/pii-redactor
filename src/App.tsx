@@ -73,6 +73,7 @@ export default function App() {
                         countAll={session.countAll}
                         onRedactRange={session.redactRange}
                         onRedactAll={session.redactAll}
+                        delimiter={file.format.table?.delimiter}
                     />
                 ) : (
                     <DocumentPage label="No document open" fill>
