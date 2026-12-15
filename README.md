@@ -37,6 +37,18 @@ The model is self-hosted from `public/models/large/` and committed to the repo
    the files for the package's pinned model version and checks their SHA-256.
 3. Commit the new files under `public/models/`.
 
+## Deployment
+
+`.github/workflows/pages.yml` lints, tests and builds every push and pull
+request. Pushes to `main` also deploy the build to GitHub Pages at
+https://khan.github.io/pii-redactor/. The build reads `BASE_PATH` for the
+subpath the site is served from; locally it defaults to `/`.
+
+One-time setup: in the repo's **Settings → Pages**, set **Source** to
+**GitHub Actions**.
+
+Sample documents for trying the redactor live in `testing/`.
+
 ## How it works
 
 ```
