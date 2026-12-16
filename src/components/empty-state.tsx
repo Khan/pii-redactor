@@ -30,6 +30,9 @@ export function EmptyState({onFile}: Props) {
             <View style={styles.action}>
                 <FilePickerButton onFile={onFile}>Choose file</FilePickerButton>
             </View>
+            <BodyText size="small" style={styles.hint}>
+                <a href="https://github.com/Khan/umpiire-redactor" target="_blank" rel="noopener noreferrer">Learn more</a> about this tool and the locally-running SLM, <strong>pii</strong>.
+            </BodyText>
         </View>
     );
 }
