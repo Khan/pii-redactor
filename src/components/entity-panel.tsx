@@ -88,6 +88,7 @@ export function EntityPanel({
                     <EntityGroup
                         key={label}
                         title={labelDisplayName(label)}
+                        label={label}
                         entities={items}
                         excluded={excluded}
                         onToggleExcluded={onToggleExcluded}
