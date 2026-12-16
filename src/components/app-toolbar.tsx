@@ -29,7 +29,7 @@ export function AppToolbar({fileName, status, actions, canDownload, onDownload}:
                         size="medium"
                     />
                     <Heading size="medium" tag="h1">
-                        PII Redactor
+                        Umpiire
                     </Heading>
                 </View>
                 {fileName && (

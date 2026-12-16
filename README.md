@@ -1,11 +1,11 @@
-# PII Redactor
+# Umpiire
 
 A utility for redacting PII from a document: a browser tool that finds personal information (PII) in a text document, shows
 it in place, and downloads a redacted copy. Detection runs entirely in the
 browser with the [`@newmean-ai/pii`](https://github.com/newmean-ai/pii) large
 model; the document never leaves the machine.
 
-**Use it at https://khan.github.io/pii-redactor/**
+**Use it at https://khan.github.io/umpiire-redactor/**
 
 - Drop or pick a file: text (`.txt`, `.md`), tables (`.csv`, `.tsv`), subtitles
   (`.vtt`, `.srt`), JSON (`.json`, `.jsonl`), HTML (`.html`, `.htm`), email
@@ -45,7 +45,7 @@ The model is self-hosted from `public/models/large/` and committed to the repo
 
 `.github/workflows/pages.yml` lints, tests and builds every push and pull
 request. Pushes to `main` also deploy the build to GitHub Pages at
-https://khan.github.io/pii-redactor/. The build reads `BASE_PATH` for the
+https://khan.github.io/umpiire-redactor/. The build reads `BASE_PATH` for the
 subpath the site is served from; locally it defaults to `/`.
 
 One-time setup: in the repo's **Settings → Pages**, set **Source** to

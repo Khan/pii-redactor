@@ -1,9 +1,8 @@
 import {View} from "@khanacademy/wonder-blocks-core";
-import {PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
 import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
-import fileTextIcon from "@phosphor-icons/core/regular/file-text.svg";
-import {StyleSheet} from "../styles/style-sheet";
+import umpmigoUrl from "../assets/umpmigo.svg";
+import {StyleSheet, css} from "../styles/style-sheet";
 import {ACCEPTED_EXTENSIONS} from "../file/read-file";
 import {FilePickerButton} from "./file-picker-button";
 
@@ -15,11 +14,7 @@ type Props = {
 export function EmptyState({onFile}: Props) {
     return (
         <View style={styles.root}>
-            <PhosphorIcon
-                icon={fileTextIcon}
-                size="large"
-                color={semanticColor.core.foreground.neutral.subtle}
-            />
+            <img src={umpmigoUrl} alt="Umpmigo" className={css(styles.mascot)} />
             <Heading size="large" tag="h2">
                 Drop a document
             </Heading>
@@ -45,6 +40,11 @@ const styles = StyleSheet.create({
         gap: sizing.size_160,
         paddingBlock: sizing.size_960,
         textAlign: "center",
+    },
+    mascot: {
+        width: 180,
+        height: "auto",
+        marginBlockEnd: sizing.size_160,
     },
     action: {
         // Sets the button apart from the text above, on top of the gap.
